@@ -48,7 +48,13 @@ Aplikasi web resmi **Company Profile YoungYummi** (Fase 1) dibangun menggunakan 
 2. Buka **Project Settings → Database → Connection String (URI)** dan salin dua URL:
    - **Transaction Pooler (port `6543`, tambahkan `?pgbouncer=true`)** → simpan sebagai `DATABASE_URL`.
    - **Direct Connection (port `5432`)** → simpan sebagai `DIRECT_URL`.
-3. Buka **Storage → Buckets**, buat bucket publik baru bernama **`youngyummi-media`**.
+3. Buka **Storage → Buckets → New bucket**, buat bucket baru:
+   - **Bucket name**: `youngyummi-media`
+   - **Public bucket**: **ON**
+   - **Restrict file size**: **ON** → `3 MB`
+   - **Restrict MIME types**: **ON** → `image/jpeg, image/png, image/webp`
+   - **Object versioning**: **OFF**
+   - *(Tidak perlu membuka policy RLS `INSERT`/`UPDATE`/`DELETE` publik — upload memakai **Direct Signed Upload URL** yang diterbitkan server lewat `src/lib/storage.ts` dan diunggah langsung dari browser lewat `src/lib/upload-client.ts`.)*
 4. Buka **Project Settings → API**, salin:
    - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
    - `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
