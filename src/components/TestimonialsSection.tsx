@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, PenLine, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { SAMPLE_TESTIMONIALS, type PublicTestimonial } from "@/lib/data";
 import { HeartAccent, KickerLabel } from "./BrandAccents";
 import { MotionReveal } from "./MotionPrimitives";
-import { TestimonialFormModal } from "./TestimonialFormModal";
 
 function TestimonialCard({ item }: { item: PublicTestimonial }) {
   return (
@@ -87,7 +86,6 @@ export function TestimonialsSection({
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [desktopPage, setDesktopPage] = useState(0);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const pageCount = Math.max(1, Math.ceil(items.length / 3));
   const safePage = desktopPage % pageCount;
@@ -224,23 +222,6 @@ export function TestimonialsSection({
           )}
         </div>
       )}
-
-      {/* Public Testimonial Submission CTA */}
-      <div className="mt-9 sm:mt-10 text-center">
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="yy-btn-outline inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-bold cursor-pointer shadow-xs"
-        >
-          <PenLine className="w-4 h-4" strokeWidth={2.4} />
-          <span>Tulis Testimoni</span>
-        </button>
-      </div>
-
-      <TestimonialFormModal
-        open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
     </div>
   );
 }

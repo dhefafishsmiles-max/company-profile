@@ -6,6 +6,11 @@ import { getApprovedTestimonials } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 const createTestimonialSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(6, "Tautan undangan testimoni tidak valid.")
+    .max(64),
   customerName: z
     .string()
     .trim()
@@ -18,7 +23,6 @@ const createTestimonialSchema = z.object({
     .trim()
     .min(10, "Tulis testimoni minimal 10 karakter ya.")
     .max(300, "Testimoni maksimal 300 karakter."),
-  website: z.string().optional(), // honeypot field
 });
 
 export async function GET() {
@@ -42,25 +46,39 @@ export async function POST(request: Request) {
       );
     }
 
-    // Silent honeypot success for bots
-    if (parsed.data.website && parsed.data.website.trim().length > 0) {
+    const invite = await prisma.testimonialInvite.findUnique({
+      where: { token: parsed.data.token },
+    });
+
+    if (!invite) {
       return NextResponse.json(
-        {
-          ok: true,
-          message:
-            "Terima kasih! Testimonimu sudah kami terima dan menunggu peninjauan tim YoungYummi.",
-        },
-        { status: 201 }
+        { error: "Tautan undangan testimoni tidak valid." },
+        { status: 403 }
       );
     }
 
-    let productName = "Dhedimsum YoungYummi";
-    let productImage = "/images/products/dimsum-kukus.png";
-    let resolvedProductId: string | null = null;
+    if (invite.usedAt) {
+      return NextResponse.json(
+        { error: "Tautan testimoni ini sudah pernah digunakan." },
+        { status: 410 }
+      );
+    }
 
-    if (parsed.data.productId) {
+    if (invite.expiresAt && invite.expiresAt.getTime() < Date.now()) {
+      return NextResponse.json(
+        { error: "Tautan testimoni ini sudah kedaluwarsa." },
+        { status: 410 }
+      );
+    }
+
+    let productName = invite.productName || "Dhedimsum YoungYummi";
+    let productImage = "/images/products/dimsum-kukus.png";
+    let resolvedProductId: string | null = invite.productId ?? null;
+
+    const targetProductId = parsed.data.productId || invite.productId;
+    if (targetProductId) {
       const product = await prisma.product.findUnique({
-        where: { id: parsed.data.productId },
+        where: { id: targetProductId },
         select: { id: true, name: true, imageUrl: true },
       });
       if (product) {
@@ -70,23 +88,42 @@ export async function POST(request: Request) {
       }
     }
 
-    const created = await prisma.testimonial.create({
-      data: {
-        customerName: parsed.data.customerName,
-        productId: resolvedProductId,
-        productName,
-        productImage,
-        rating: parsed.data.rating,
-        quote: parsed.data.quote,
-        status: "PENDING",
-        isSample: false,
-      },
-      select: {
-        id: true,
-        status: true,
-        createdAt: true,
-      },
+    // Atomically mark invite used and create PENDING testimonial (prevents double-submit race)
+    const created = await prisma.$transaction(async (tx) => {
+      const claim = await tx.testimonialInvite.updateMany({
+        where: { id: invite.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      if (claim.count === 0) {
+        return null;
+      }
+
+      return tx.testimonial.create({
+        data: {
+          inviteId: invite.id,
+          customerName: parsed.data.customerName,
+          productId: resolvedProductId,
+          productName,
+          productImage,
+          rating: parsed.data.rating,
+          quote: parsed.data.quote,
+          status: "PENDING",
+          isSample: false,
+        },
+        select: {
+          id: true,
+          status: true,
+          createdAt: true,
+        },
+      });
     });
+
+    if (!created) {
+      return NextResponse.json(
+        { error: "Tautan testimoni ini sudah pernah digunakan." },
+        { status: 410 }
+      );
+    }
 
     return NextResponse.json(
       {
@@ -94,7 +131,7 @@ export async function POST(request: Request) {
         id: created.id,
         status: created.status,
         message:
-          "Terima kasih! Testimonimu sudah terkirim dan akan tampil di website setelah ditinjau tim YoungYummi.",
+          "Terima kasih banyak! Testimonimu sudah kami terima dan akan segera tampil setelah ditinjau tim YoungYummi.",
       },
       { status: 201 }
     );

@@ -57,6 +57,7 @@ enum TestimonialStatus {
 
 model Testimonial {
   id           String            @id @default(cuid())
+  inviteId     String?           @unique @map("invite_id")
   customerName String            @map("customer_name")
   productId    String?           @map("product_id")
   productName  String            @map("product_name")
@@ -71,6 +72,20 @@ model Testimonial {
 
   @@index([status, sortOrder, createdAt])
   @@map("testimonials")
+}
+
+model TestimonialInvite {
+  id           String    @id @default(cuid())
+  token        String    @unique
+  customerName String?   @map("customer_name")
+  productId    String?   @map("product_id")
+  productName  String?   @map("product_name")
+  usedAt       DateTime? @map("used_at")
+  expiresAt    DateTime? @map("expires_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("testimonial_invites")
 }
 
 enum FaqCategory {

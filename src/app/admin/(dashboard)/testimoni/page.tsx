@@ -3,15 +3,27 @@ import { prisma } from "@/lib/prisma";
 import { resolveMediaUrl } from "@/lib/storage";
 import {
   AdminTestimonialsClient,
+  type AdminProductOption,
+  type AdminTestimonialInviteItem,
   type AdminTestimonialItem,
 } from "@/components/admin/AdminTestimonialsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminTestimonialsPage() {
-  const rows = await prisma.testimonial.findMany({
-    orderBy: [{ createdAt: "desc" }, { sortOrder: "asc" }],
-  });
+  const [rows, inviteRows, productRows] = await Promise.all([
+    prisma.testimonial.findMany({
+      orderBy: [{ createdAt: "desc" }, { sortOrder: "asc" }],
+    }),
+    prisma.testimonialInvite.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    }),
+    prisma.product.findMany({
+      orderBy: { sortOrder: "asc" },
+      select: { id: true, name: true },
+    }),
+  ]);
 
   const testimonials: AdminTestimonialItem[] = rows.map((t) => ({
     id: t.id,
@@ -26,5 +38,24 @@ export default async function AdminTestimonialsPage() {
     createdAt: t.createdAt.toISOString(),
   }));
 
-  return <AdminTestimonialsClient initialTestimonials={testimonials} />;
+  const invites: AdminTestimonialInviteItem[] = inviteRows.map((inv) => ({
+    id: inv.id,
+    token: inv.token,
+    customerName: inv.customerName,
+    productId: inv.productId,
+    productName: inv.productName,
+    usedAt: inv.usedAt?.toISOString() ?? null,
+    expiresAt: inv.expiresAt?.toISOString() ?? null,
+    createdAt: inv.createdAt.toISOString(),
+  }));
+
+  const products: AdminProductOption[] = productRows;
+
+  return (
+    <AdminTestimonialsClient
+      initialTestimonials={testimonials}
+      initialInvites={invites}
+      products={products}
+    />
+  );
 }
