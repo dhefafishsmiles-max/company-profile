@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  price       Int
+  portionQty  Int      @map("portion_qty")
+  portionUnit String   @default("buah") @map("portion_unit")
+  imageUrl    String   @map("image_url")
+  imagePath   String?  @map("image_path")
+  isVisible   Boolean  @default(true) @map("is_visible")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([isVisible, sortOrder])
+  @@map("products")
+}
+
+model StoreSetting {
+  id               String   @id @default("default")
+  whatsappNumber   String   @map("whatsapp_number")
+  whatsappE164     String   @map("whatsapp_e164")
+  instagramHandle  String   @map("instagram_handle")
+  instagramUrl     String   @map("instagram_url")
+  areaLabel        String   @map("area_label")
+  fullAddress      String   @map("full_address")
+  googleMapsUrl    String   @map("google_maps_url")
+  operationalHours String   @map("operational_hours")
+  preOrderRule     String   @map("pre_order_rule")
+  shippingNote     String   @map("shipping_note")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("store_settings")
+}
+
+enum FaqCategory {
+  PESANAN
+  PRODUK
+  PENGIRIMAN
+}
+
+model FaqItem {
+  id         String      @id @default(cuid())
+  slug       String      @unique
+  category   FaqCategory
+  question   String
+  answer     String
+  sortOrder  Int         @default(0) @map("sort_order")
+  isFeatured Boolean     @default(false) @map("is_featured")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+
+  @@index([category, sortOrder])
+  @@map("faq_items")
+}
+
+enum AnalyticsEventType {
+  PAGE_VIEW
+  MENU_VIEW
+  PRODUCT_SELECT
+  WHATSAPP_CHECKOUT
+}
+
+model AnalyticsEvent {
+  id        String             @id @default(cuid())
+  type      AnalyticsEventType
+  productId String?            @map("product_id")
+  path      String?
+  sessionId String?            @map("session_id")
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  @@index([type, createdAt])
+  @@index([productId])
+  @@map("analytics_events")
+}

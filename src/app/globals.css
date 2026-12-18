@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+:root {
+  --yy-cream: #fff8ef;
+  --yy-warm-white: #fffefd;
+  --yy-peach: #fff0df;
+  --yy-peach-halo: #fce6cf;
+  --yy-choco: #4a1d09;
+  --yy-body: #552711;
+  --yy-muted: #7a4f38;
+  --yy-coral: #dd303b;
+  --yy-coral-dark: #ca2333;
+  --yy-border: #f2d8bf;
+  --yy-lip: #f8dcc3;
+}
+
+@theme inline {
+  --color-cream: var(--yy-cream);
+  --color-warm-white: var(--yy-warm-white);
+  --color-peach: var(--yy-peach);
+  --color-peach-halo: var(--yy-peach-halo);
+  --color-choco: var(--yy-choco);
+  --color-body: var(--yy-body);
+  --color-muted: var(--yy-muted);
+  --color-coral: var(--yy-coral);
+  --color-coral-dark: var(--yy-coral-dark);
+  --color-border-warm: var(--yy-border);
+  --font-sans: var(--font-nunito), "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Caveat", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--yy-cream);
+  color: var(--yy-choco);
+}
+
+body {
+  background-color: var(--yy-cream);
+  color: var(--yy-choco);
+  font-family: var(--font-nunito), "Nunito", ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.font-hand {
+  font-family: var(--font-caveat), "Caveat", cursive;
+}
+
+/* Signature YoungYummi gingham pattern matching Figma v2 Motif-Kotak.svg */
+.yy-gingham-bg {
+  background-color: #fff2e0;
+  background-image:
+    linear-gradient(90deg, rgba(255, 199, 152, 0.38) 50%, transparent 50%),
+    linear-gradient(rgba(255, 189, 139, 0.38) 50%, transparent 50%);
+  background-size: 36px 36px;
+}
+
+/* Playful warm bottom lip shadow seen on cards in Figma v2 */
+.yy-card {
+  background: #ffffff;
+  border: 1.5px solid #f2d8bf;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 #f8dcc3;
+}
+
+.yy-btn-coral {
+  background-color: #dd303b;
+  color: #ffffff;
+  box-shadow: 0 4px 0 rgba(185, 31, 45, 0.25);
+  transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.yy-btn-coral:hover {
+  background-color: #ca2333;
+}
+
+.yy-btn-coral:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 rgba(185, 31, 45, 0.25);
+}
+
+.yy-btn-outline {
+  background-color: #fffefd;
+  color: #dd303b;
+  border: 1.5px solid #dd303b;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.yy-btn-outline:hover {
+  background-color: #fff0f0;
+}
+
+/* Native <dialog> modern-web-guidance scroll containment (no body overflow lock) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(52, 26, 12, 0.43);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog:not([open]) {
+  display: none;
+}
+
+/* Drawer slide-in on desktop right, bottom-sheet on mobile */
+dialog.yy-checkout-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fffefd;
+  color: var(--yy-choco);
+  max-width: none;
+  max-height: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: min(88dvh, 770px);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 36px rgba(52, 26, 12, 0.22);
+}
+
+dialog.yy-checkout-dialog.yy-checkout-full-mobile[open] {
+  inset: 0;
+  height: 100dvh;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  dialog.yy-checkout-dialog[open],
+  dialog.yy-checkout-dialog.yy-checkout-full-mobile[open] {
+    inset: 0 0 0 auto;
+    width: min(532px, 100vw);
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: -14px 0 40px rgba(52, 26, 12, 0.18);
+  }
+}
+
+/* Native <details> FAQ accordion with progressive ::details-content animation */
+.yy-faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.yy-faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.yy-faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.yy-faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yy-faq-item::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.24s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+
+  @keyframes yy-shimmer-sweep {
+    0% {
+      background-position: 140% 50%;
+      filter: drop-shadow(0 0 0 rgba(221, 48, 59, 0));
+    }
+    45% {
+      filter: drop-shadow(0 0 10px rgba(255, 168, 76, 0.55));
+    }
+    100% {
+      background-position: -40% 50%;
+      filter: drop-shadow(0 0 0 rgba(221, 48, 59, 0));
+    }
+  }
+
+  @keyframes yy-burst-radiate {
+    0% {
+      opacity: 0;
+      transform: scale(0.55);
+    }
+    35% {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+    65% {
+      opacity: 0.85;
+      transform: scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes yy-sparkle-twinkle {
+    0% {
+      opacity: 0.35;
+      transform: scale(0.75) rotate(-10deg);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.14) rotate(8deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes yy-heart-beat {
+    0% {
+      opacity: 0;
+      transform: scale(0.65);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+    80% {
+      transform: scale(0.94);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .yy-kicker-text {
+    background-image: linear-gradient(
+      110deg,
+      #dd303b 0%,
+      #dd303b 36%,
+      #ff9a3c 48%,
+      #ffe07d 52%,
+      #ff9a3c 56%,
+      #dd303b 68%,
+      #dd303b 100%
+    );
+    background-size: 240% 100%;
+    background-position: 140% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: yy-shimmer-sweep 1.85s ease-in-out 0.25s 2 both;
+  }
+
+  .yy-kicker-group:hover .yy-kicker-text {
+    animation: yy-shimmer-sweep 1.45s ease-in-out 1 both;
+  }
+
+  .yy-burst-anim {
+    animation: yy-burst-radiate 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s 2 both;
+    transform-origin: center;
+  }
+
+  .yy-sparkle-anim {
+    animation: yy-sparkle-twinkle 1.6s ease-in-out 0.35s 2 both;
+    transform-origin: center;
+  }
+
+  .yy-heart-anim {
+    animation: yy-heart-beat 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
+    transform-origin: center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .yy-heart-anim:hover {
+    transform: scale(1.16) rotate(-6deg);
+  }
+}
