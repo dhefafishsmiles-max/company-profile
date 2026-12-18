@@ -6,8 +6,10 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import type { PublicProduct, PublicStoreSetting } from "@/lib/data";
 
 export type CheckoutStep = "cart" | "details" | "review" | "whatsapp";
@@ -75,6 +77,8 @@ export function CartProvider({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerStep, setDrawerStep] = useState<CheckoutStep>("cart");
   const [isHalalModalOpen, setIsHalalModalOpen] = useState(false);
+  const pathname = usePathname();
+  const lastTrackedPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -132,6 +136,13 @@ export function CartProvider({
     },
     []
   );
+
+  useEffect(() => {
+    if (!pathname || pathname.startsWith("/admin")) return;
+    if (lastTrackedPathRef.current === pathname) return;
+    lastTrackedPathRef.current = pathname;
+    trackEvent("PAGE_VIEW", undefined, pathname);
+  }, [pathname, trackEvent]);
 
   const productMap = useMemo(
     () => new Map(products.map((p) => [p.id, p])),

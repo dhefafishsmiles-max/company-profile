@@ -1,4 +1,4 @@
-import { PrismaClient, FaqCategory } from "@prisma/client";
+import { PrismaClient, FaqCategory, TestimonialStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -62,8 +62,12 @@ async function main() {
       googleMapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Komplek+Suwarna+Mas+Residence+No.+16+Bojongsoang+Kabupaten+Bandung",
       operationalHours: "10.00-18.00 WIB",
+      operationalOpen: "10.00",
+      operationalClose: "18.00",
       preOrderRule: "Pre-order minimal H-1",
-      shippingNote: "Ongkos kirim ditanggung oleh pembeli.",
+      minPreOrderDays: 1,
+      isAcceptingPreOrder: true,
+      shippingNote: "Pembeli memesan kurir dan menanggung ongkos kirim.",
     },
     create: {
       id: "default",
@@ -77,8 +81,12 @@ async function main() {
       googleMapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Komplek+Suwarna+Mas+Residence+No.+16+Bojongsoang+Kabupaten+Bandung",
       operationalHours: "10.00-18.00 WIB",
+      operationalOpen: "10.00",
+      operationalClose: "18.00",
       preOrderRule: "Pre-order minimal H-1",
-      shippingNote: "Ongkos kirim ditanggung oleh pembeli.",
+      minPreOrderDays: 1,
+      isAcceptingPreOrder: true,
+      shippingNote: "Pembeli memesan kurir dan menanggung ongkos kirim.",
     },
   });
 
@@ -173,7 +181,67 @@ async function main() {
     });
   }
 
-  console.log("Seeded 3 products, StoreSetting, and 8 FAQ items.");
+  // 4. Seed 3 sample testimonials (approved & flagged isSample so admin can hide/replace later)
+  const seededProducts = await prisma.product.findMany({
+    select: { id: true, slug: true },
+  });
+  const slugToId = new Map(seededProducts.map((p) => [p.slug, p.id]));
+
+  const sampleTestimonials = [
+    {
+      id: "sample-t-kukus",
+      customerName: "Contoh testimoni",
+      productId: slugToId.get("dimsum-kukus") ?? null,
+      productName: "Dimsum Kukus",
+      productImage: "/images/products/dimsum-kukus.png",
+      rating: 5,
+      quote:
+        "Dimsumnya lembut. Begitu kotaknya dibuka, langsung jadi rebutan di rumah.",
+      status: TestimonialStatus.APPROVED,
+      isSample: true,
+      sortOrder: 1,
+    },
+    {
+      id: "sample-t-goreng",
+      customerName: "Contoh testimoni",
+      productId: slugToId.get("dimsum-goreng-keju-lumer") ?? null,
+      productName: "Dimsum Goreng Keju Lumer",
+      productImage: "/images/products/dimsum-goreng-keju-lumer.png",
+      rating: 5,
+      quote:
+        "Bagian luarnya renyah, pas digigit kejunya masih lumer. Ini favoritku!",
+      status: TestimonialStatus.APPROVED,
+      isSample: true,
+      sortOrder: 2,
+    },
+    {
+      id: "sample-t-kuah",
+      customerName: "Contoh testimoni",
+      productId: slugToId.get("dimsum-kuah-keju-creamy") ?? null,
+      productName: "Dimsum Kuah Keju Creamy",
+      productImage: "/images/products/dimsum-kuah-keju-creamy.png",
+      rating: 5,
+      quote:
+        "Kuah kejunya gurih. Aku suka celupin dimsumnya sampai kuahnya habis.",
+      status: TestimonialStatus.APPROVED,
+      isSample: true,
+      sortOrder: 3,
+    },
+  ];
+
+  for (const t of sampleTestimonials) {
+    await prisma.testimonial.upsert({
+      where: { id: t.id },
+      update: {
+        productId: t.productId,
+        productName: t.productName,
+        productImage: t.productImage,
+      },
+      create: t,
+    });
+  }
+
+  console.log("Seeded 3 products, StoreSetting, 8 FAQ items, and 3 sample testimonials.");
 }
 
 main()

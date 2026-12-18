@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Nunito } from "next/font/google";
 import "./globals.css";
-import { getPublicProducts, getStoreSetting } from "@/lib/data";
-import { CartProvider } from "@/components/CartContext";
 import { AppMotionProvider } from "@/components/MotionPrimitives";
-import { Navbar } from "@/components/Navbar";
-import { CheckoutDrawer } from "@/components/CheckoutDrawer";
-import { HalalCertificateModal } from "@/components/HalalCertificateModal";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -31,32 +26,18 @@ export const metadata: Metadata = {
     "YoungYummi menghadirkan Dhedimsum (Dimsum Kukus, Goreng Keju Lumer, dan Kuah Keju Creamy) dengan sistem pre-order minimal H-1 di Bojongsoang, Kabupaten Bandung.",
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [products, store] = await Promise.all([
-    getPublicProducts(),
-    getStoreSetting(),
-  ]);
-
   return (
     <html
       lang="id"
       className={`${nunito.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#FFF8EF] text-[#4A1D09]">
-        <AppMotionProvider>
-          <CartProvider products={products} store={store}>
-            <Navbar />
-            <div className="flex-1 flex flex-col">{children}</div>
-            <CheckoutDrawer />
-            <HalalCertificateModal />
-          </CartProvider>
-        </AppMotionProvider>
+        <AppMotionProvider>{children}</AppMotionProvider>
       </body>
     </html>
   );

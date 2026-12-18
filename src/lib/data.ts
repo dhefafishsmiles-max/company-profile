@@ -10,6 +10,7 @@ export interface PublicProduct {
   portionQty: number;
   portionUnit: string;
   imageUrl: string;
+  isAvailable: boolean;
   sortOrder: number;
 }
 
@@ -22,7 +23,11 @@ export interface PublicStoreSetting {
   fullAddress: string;
   googleMapsUrl: string;
   operationalHours: string;
+  operationalOpen: string;
+  operationalClose: string;
   preOrderRule: string;
+  minPreOrderDays: number;
+  isAcceptingPreOrder: boolean;
   shippingNote: string;
 }
 
@@ -36,6 +41,18 @@ export interface PublicFaqItem {
   isFeatured: boolean;
 }
 
+export interface PublicTestimonial {
+  id: string;
+  customerName: string;
+  productId: string | null;
+  productName: string;
+  productImage: string;
+  rating: number;
+  quote: string;
+  isSample: boolean;
+  createdAt: string;
+}
+
 export const DEFAULT_STORE_SETTING: PublicStoreSetting = {
   whatsappNumber: "0896-2956-6759",
   whatsappE164: "6289629566759",
@@ -47,8 +64,12 @@ export const DEFAULT_STORE_SETTING: PublicStoreSetting = {
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Komplek+Suwarna+Mas+Residence+No.+16+Bojongsoang+Kabupaten+Bandung",
   operationalHours: "10.00-18.00 WIB",
+  operationalOpen: "10.00",
+  operationalClose: "18.00",
   preOrderRule: "Pre-order minimal H-1",
-  shippingNote: "Ongkos kirim ditanggung oleh pembeli.",
+  minPreOrderDays: 1,
+  isAcceptingPreOrder: true,
+  shippingNote: "Pembeli memesan kurir dan menanggung ongkos kirim.",
 };
 
 export const FALLBACK_PRODUCTS: PublicProduct[] = [
@@ -61,6 +82,7 @@ export const FALLBACK_PRODUCTS: PublicProduct[] = [
     portionQty: 4,
     portionUnit: "buah",
     imageUrl: "/images/products/dimsum-kukus.png",
+    isAvailable: true,
     sortOrder: 1,
   },
   {
@@ -72,6 +94,7 @@ export const FALLBACK_PRODUCTS: PublicProduct[] = [
     portionQty: 3,
     portionUnit: "buah",
     imageUrl: "/images/products/dimsum-goreng-keju-lumer.png",
+    isAvailable: true,
     sortOrder: 2,
   },
   {
@@ -83,6 +106,7 @@ export const FALLBACK_PRODUCTS: PublicProduct[] = [
     portionQty: 4,
     portionUnit: "buah",
     imageUrl: "/images/products/dimsum-kuah-keju-creamy.png",
+    isAvailable: true,
     sortOrder: 3,
   },
 ];
@@ -170,6 +194,45 @@ export const FALLBACK_FAQS: PublicFaqItem[] = [
   },
 ];
 
+export const SAMPLE_TESTIMONIALS: PublicTestimonial[] = [
+  {
+    id: "sample-t-kukus",
+    customerName: "Contoh testimoni",
+    productId: null,
+    productName: "Dimsum Kukus",
+    productImage: "/images/products/dimsum-kukus.png",
+    rating: 5,
+    quote:
+      "Dimsumnya lembut. Begitu kotaknya dibuka, langsung jadi rebutan di rumah.",
+    isSample: true,
+    createdAt: new Date(0).toISOString(),
+  },
+  {
+    id: "sample-t-goreng",
+    customerName: "Contoh testimoni",
+    productId: null,
+    productName: "Dimsum Goreng Keju Lumer",
+    productImage: "/images/products/dimsum-goreng-keju-lumer.png",
+    rating: 5,
+    quote:
+      "Bagian luarnya renyah, pas digigit kejunya masih lumer. Ini favoritku!",
+    isSample: true,
+    createdAt: new Date(0).toISOString(),
+  },
+  {
+    id: "sample-t-kuah",
+    customerName: "Contoh testimoni",
+    productId: null,
+    productName: "Dimsum Kuah Keju Creamy",
+    productImage: "/images/products/dimsum-kuah-keju-creamy.png",
+    rating: 5,
+    quote:
+      "Kuah kejunya gurih. Aku suka celupin dimsumnya sampai kuahnya habis.",
+    isSample: true,
+    createdAt: new Date(0).toISOString(),
+  },
+];
+
 export async function getPublicProducts(): Promise<PublicProduct[]> {
   try {
     const rows = await prisma.product.findMany({
@@ -186,6 +249,7 @@ export async function getPublicProducts(): Promise<PublicProduct[]> {
       portionQty: p.portionQty,
       portionUnit: p.portionUnit,
       imageUrl: resolveMediaUrl(p.imageUrl),
+      isAvailable: p.isAvailable,
       sortOrder: p.sortOrder,
     }));
   } catch {
@@ -208,7 +272,11 @@ export async function getStoreSetting(): Promise<PublicStoreSetting> {
       fullAddress: row.fullAddress,
       googleMapsUrl: row.googleMapsUrl,
       operationalHours: row.operationalHours,
+      operationalOpen: row.operationalOpen,
+      operationalClose: row.operationalClose,
       preOrderRule: row.preOrderRule,
+      minPreOrderDays: row.minPreOrderDays,
+      isAcceptingPreOrder: row.isAcceptingPreOrder,
       shippingNote: row.shippingNote,
     };
   } catch {
@@ -236,26 +304,25 @@ export async function getFaqItems(): Promise<PublicFaqItem[]> {
   }
 }
 
-export const SAMPLE_TESTIMONIALS = [
-  {
-    id: "t-kukus",
-    quote:
-      "Dimsumnya lembut. Begitu kotaknya dibuka, langsung jadi rebutan di rumah.",
-    productName: "Dimsum Kukus",
-    productImage: "/images/products/dimsum-kukus.png",
-  },
-  {
-    id: "t-goreng",
-    quote:
-      "Bagian luarnya renyah, pas digigit kejunya masih lumer. Ini favoritku!",
-    productName: "Dimsum Goreng Keju Lumer",
-    productImage: "/images/products/dimsum-goreng-keju-lumer.png",
-  },
-  {
-    id: "t-kuah",
-    quote:
-      "Kuah kejunya gurih. Aku suka celupin dimsumnya sampai kuahnya habis.",
-    productName: "Dimsum Kuah Keju Creamy",
-    productImage: "/images/products/dimsum-kuah-keju-creamy.png",
-  },
-];
+export async function getApprovedTestimonials(): Promise<PublicTestimonial[]> {
+  try {
+    const rows = await prisma.testimonial.findMany({
+      where: { status: "APPROVED" },
+      orderBy: [{ isSample: "asc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+    });
+    if (rows.length === 0) return SAMPLE_TESTIMONIALS;
+    return rows.map((t) => ({
+      id: t.id,
+      customerName: t.customerName,
+      productId: t.productId,
+      productName: t.productName,
+      productImage: resolveMediaUrl(t.productImage),
+      rating: t.rating,
+      quote: t.quote,
+      isSample: t.isSample,
+      createdAt: t.createdAt.toISOString(),
+    }));
+  } catch {
+    return SAMPLE_TESTIMONIALS;
+  }
+}

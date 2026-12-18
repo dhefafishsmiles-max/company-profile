@@ -25,7 +25,7 @@ import {
   formatIndonesianDate,
   formatRupiah,
   formatShortIndonesianDate,
-  getTomorrowIsoDate,
+  getMinPickupIsoDate,
   type CheckoutCartLine,
 } from "@/lib/whatsapp";
 
@@ -115,13 +115,21 @@ export function CheckoutDrawer() {
   const [showSummaryInDetails, setShowSummaryInDetails] = useState(false);
 
   // Order detail form state (State 04 -> 05 -> 06)
-  const minPickupDate = useMemo(() => getTomorrowIsoDate(), []);
+  const minPickupDate = useMemo(
+    () => getMinPickupIsoDate(store.minPreOrderDays),
+    [store.minPreOrderDays]
+  );
   const [customerName, setCustomerName] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [addressLandmark, setAddressLandmark] = useState("");
   const [pickupDate, setPickupDate] = useState(minPickupDate);
   const [pickupTime, setPickupTime] = useState("14.00 WIB");
   const [notes, setNotes] = useState("");
   const [touched, setTouched] = useState(false);
   const [lastWaUrl, setLastWaUrl] = useState("");
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const addressInputRef = useRef<HTMLTextAreaElement>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -182,7 +190,7 @@ export function CheckoutDrawer() {
 
   const unselectedProducts = useMemo(() => {
     const selectedIds = new Set(entries.map((e) => e.productId));
-    return products.filter((p) => !selectedIds.has(p.id));
+    return products.filter((p) => !selectedIds.has(p.id) && p.isAvailable);
   }, [entries, products]);
 
   const productLookup = useMemo(
@@ -196,12 +204,22 @@ export function CheckoutDrawer() {
     !isEmpty && (drawerStep === "details" || drawerStep === "review");
 
   const nameError = touched && customerName.trim().length < 2;
+  const addressError = touched && customerAddress.trim().length < 10;
   const dateError = touched && (!pickupDate || pickupDate < minPickupDate);
 
   const handleGoToReview = (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (customerName.trim().length < 2 || !pickupDate || pickupDate < minPickupDate) {
+    if (customerName.trim().length < 2) {
+      nameInputRef.current?.focus();
+      return;
+    }
+    if (customerAddress.trim().length < 10) {
+      addressInputRef.current?.focus();
+      return;
+    }
+    if (!pickupDate || pickupDate < minPickupDate) {
+      dateInputRef.current?.focus();
       return;
     }
     setDrawerStep("review");
@@ -210,6 +228,8 @@ export function CheckoutDrawer() {
   const handleLaunchWhatsApp = () => {
     const url = buildCheckoutWhatsAppUrl(store.whatsappE164, cartLines, {
       customerName,
+      customerAddress,
+      addressLandmark,
       pickupDate,
       pickupTime,
       notes,
@@ -495,7 +515,7 @@ export function CheckoutDrawer() {
       {/* STATE 04: DETAIL PESANAN                                          */}
       {/* ================================================================= */}
       {!isEmpty && drawerStep === "details" && (
-        <form onSubmit={handleGoToReview} className="flex flex-col h-full">
+        <form onSubmit={handleGoToReview} noValidate className="flex flex-col h-full">
           <div className="flex items-start justify-between px-5 sm:px-7 pt-5 sm:pt-6 pb-2">
             <div>
               <p className="font-hand text-[20px] font-bold text-[#DD303B] leading-none">
@@ -541,22 +561,86 @@ export function CheckoutDrawer() {
                 Nama pemesan
               </label>
               <input
+                ref={nameInputRef}
                 id="yy-customer-name"
+                name="fullname"
                 type="text"
                 autoComplete="name"
                 placeholder="Contoh: Indra"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 required
+                aria-invalid={nameError ? "true" : "false"}
+                aria-describedby={nameError ? "yy-customer-name-error" : undefined}
                 className={`w-full rounded-xl border bg-white px-4 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#A3846F] focus:outline-2 focus:outline-[#DD303B] ${
                   nameError ? "border-[#DD303B]" : "border-[#DFC8B2]"
                 }`}
               />
               {nameError && (
-                <p className="mt-1 text-[12.5px] font-semibold text-[#CA2333]">
+                <p
+                  id="yy-customer-name-error"
+                  className="mt-1 text-[12.5px] font-semibold text-[#CA2333]"
+                >
                   Masukkan nama pemesan minimal 2 huruf.
                 </p>
               )}
+            </div>
+
+            {/* Alamat lengkap pengiriman */}
+            <div>
+              <label
+                htmlFor="yy-customer-address"
+                className="block text-[14.5px] font-extrabold text-[#4A1D09] mb-1.5"
+              >
+                Alamat lengkap
+              </label>
+              <textarea
+                ref={addressInputRef}
+                id="yy-customer-address"
+                name="street-address"
+                autoComplete="street-address"
+                rows={3}
+                placeholder="Contoh: Jl. Cikoneng No. 16, RT 02/RW 05, Bojongsoang, Kab. Bandung"
+                value={customerAddress}
+                onChange={(e) => setCustomerAddress(e.target.value)}
+                required
+                aria-invalid={addressError ? "true" : "false"}
+                aria-describedby={
+                  addressError ? "yy-customer-address-error" : undefined
+                }
+                className={`w-full rounded-xl border bg-white px-4 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#A3846F] focus:outline-2 focus:outline-[#DD303B] resize-none ${
+                  addressError ? "border-[#DD303B]" : "border-[#DFC8B2]"
+                }`}
+              />
+              {addressError && (
+                <p
+                  id="yy-customer-address-error"
+                  className="mt-1 text-[12.5px] font-semibold text-[#CA2333]"
+                >
+                  Masukkan alamat lengkap minimal 10 karakter agar mudah dikirim via WhatsApp.
+                </p>
+              )}
+            </div>
+
+            {/* Patokan / detail lokasi (opsional) */}
+            <div>
+              <label
+                htmlFor="yy-address-landmark"
+                className="block text-[14.5px] font-extrabold text-[#4A1D09] mb-1.5"
+              >
+                Patokan / detail lokasi{" "}
+                <span className="font-normal text-[#7A4F38]">(opsional)</span>
+              </label>
+              <input
+                id="yy-address-landmark"
+                name="address-line2"
+                type="text"
+                autoComplete="address-line2"
+                placeholder="Contoh: Rumah pagar hitam sebelah masjid"
+                value={addressLandmark}
+                onChange={(e) => setAddressLandmark(e.target.value)}
+                className="w-full rounded-xl border border-[#DFC8B2] bg-white px-4 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#A3846F] focus:outline-2 focus:outline-[#DD303B]"
+              />
             </div>
 
             {/* Tanggal pengambilan */}
@@ -569,12 +653,15 @@ export function CheckoutDrawer() {
               </label>
               <div className="relative">
                 <input
+                  ref={dateInputRef}
                   id="yy-pickup-date"
                   type="date"
                   min={minPickupDate}
                   value={pickupDate}
                   onChange={(e) => setPickupDate(e.target.value)}
                   required
+                  aria-invalid={dateError ? "true" : "false"}
+                  aria-describedby={dateError ? "yy-pickup-date-error" : undefined}
                   className={`w-full rounded-xl border bg-white px-4 py-3 text-[15px] text-[#4A1D09] focus:outline-2 focus:outline-[#DD303B] ${
                     dateError ? "border-[#DD303B]" : "border-[#DFC8B2]"
                   }`}
@@ -584,8 +671,11 @@ export function CheckoutDrawer() {
                 {store.preOrderRule} ({formatIndonesianDate(pickupDate)}).
               </p>
               {dateError && (
-                <p className="mt-1 text-[12.5px] font-semibold text-[#CA2333]">
-                  Tanggal pengambilan minimal H-1 (besok atau setelahnya).
+                <p
+                  id="yy-pickup-date-error"
+                  className="mt-1 text-[12.5px] font-semibold text-[#CA2333]"
+                >
+                  Tanggal pengambilan minimal H-{store.minPreOrderDays}.
                 </p>
               )}
             </div>
@@ -814,11 +904,25 @@ export function CheckoutDrawer() {
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#7A4F38]">Jadwal</dt>
+                  <dt className="text-[#7A4F38] shrink-0">Jadwal</dt>
                   <dd className="font-bold text-[#4A1D09] text-right">
                     {formatShortIndonesianDate(pickupDate)}, {pickupTime}
                   </dd>
                 </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[#7A4F38] shrink-0">Alamat</dt>
+                  <dd className="font-bold text-[#4A1D09] text-right max-w-[260px] break-words">
+                    {customerAddress.trim()}
+                  </dd>
+                </div>
+                {addressLandmark.trim() && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#7A4F38] shrink-0">Patokan</dt>
+                    <dd className="font-bold text-[#4A1D09] text-right max-w-[260px] break-words">
+                      {addressLandmark.trim()}
+                    </dd>
+                  </div>
+                )}
                 {notes.trim() && (
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#7A4F38]">Catatan</dt>
@@ -943,6 +1047,8 @@ export function CheckoutDrawer() {
                 lastWaUrl ||
                 buildCheckoutWhatsAppUrl(store.whatsappE164, cartLines, {
                   customerName: customerName || "Pemesan",
+                  customerAddress: customerAddress || "-",
+                  addressLandmark,
                   pickupDate,
                   pickupTime,
                   notes,

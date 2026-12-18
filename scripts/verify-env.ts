@@ -319,13 +319,13 @@ async function verifyEnvFormat() {
     record("env", "SUPABASE_STORAGE_BUCKET", "PASS", bucket);
   }
 
-  // NEXT_PUBLIC_SUPABASE_ANON_KEY (optional in Phase 1)
-  if (!anonKey) {
+  // NEXT_PUBLIC_SUPABASE_ANON_KEY (required for Supabase Auth in Phase 2)
+  if (!anonKey || isPlaceholder(anonKey)) {
     record(
       "env",
       "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-      "INFO",
-      "Kosong (opsional — belum dibutuhkan karena upload memakai Signed Upload URL dari server)."
+      "FAIL",
+      "Wajib diisi untuk Supabase Auth Admin Dashboard."
     );
   } else {
     record(
@@ -385,25 +385,32 @@ async function verifyDatabase() {
     record("db", "Koneksi Database", "PASS", "PostgreSQL merespons SELECT 1.");
 
     try {
-      const [productCount, faqCount, setting] = await Promise.all([
-        prisma.product.count(),
-        prisma.faqItem.count(),
-        prisma.storeSetting.findUnique({ where: { id: "default" } }),
-      ]);
+      const [productCount, faqCount, testimonialCount, setting] =
+        await Promise.all([
+          prisma.product.count(),
+          prisma.faqItem.count(),
+          prisma.testimonial.count(),
+          prisma.storeSetting.findUnique({ where: { id: "default" } }),
+        ]);
 
-      if (productCount > 0 && faqCount > 0 && setting) {
+      if (
+        productCount > 0 &&
+        faqCount > 0 &&
+        testimonialCount > 0 &&
+        setting
+      ) {
         record(
           "db",
           "Tabel & Data Seed",
           "PASS",
-          `Tabel siap (products=${productCount}, faqs=${faqCount}, storeSetting=OK).`
+          `Tabel siap (products=${productCount}, faqs=${faqCount}, testimonials=${testimonialCount}, storeSetting=OK).`
         );
       } else {
         record(
           "db",
           "Tabel & Data Seed",
           "WARN",
-          `Tabel ada tapi data belum lengkap (products=${productCount}, faqs=${faqCount}, storeSetting=${setting ? "OK" : "kosong"}). Jalankan: npm run db:seed`
+          `Tabel ada tapi data belum lengkap (products=${productCount}, faqs=${faqCount}, testimonials=${testimonialCount}, storeSetting=${setting ? "OK" : "kosong"}). Jalankan: npm run db:seed`
         );
       }
     } catch (err: unknown) {

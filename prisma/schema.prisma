@@ -19,6 +19,7 @@ model Product {
   imageUrl    String   @map("image_url")
   imagePath   String?  @map("image_path")
   isVisible   Boolean  @default(true) @map("is_visible")
+  isAvailable Boolean  @default(true) @map("is_available")
   sortOrder   Int      @default(0) @map("sort_order")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -28,20 +29,48 @@ model Product {
 }
 
 model StoreSetting {
-  id               String   @id @default("default")
-  whatsappNumber   String   @map("whatsapp_number")
-  whatsappE164     String   @map("whatsapp_e164")
-  instagramHandle  String   @map("instagram_handle")
-  instagramUrl     String   @map("instagram_url")
-  areaLabel        String   @map("area_label")
-  fullAddress      String   @map("full_address")
-  googleMapsUrl    String   @map("google_maps_url")
-  operationalHours String   @map("operational_hours")
-  preOrderRule     String   @map("pre_order_rule")
-  shippingNote     String   @map("shipping_note")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  id                  String   @id @default("default")
+  whatsappNumber      String   @map("whatsapp_number")
+  whatsappE164        String   @map("whatsapp_e164")
+  instagramHandle     String   @map("instagram_handle")
+  instagramUrl        String   @map("instagram_url")
+  areaLabel           String   @map("area_label")
+  fullAddress         String   @map("full_address")
+  googleMapsUrl       String   @map("google_maps_url")
+  operationalHours    String   @map("operational_hours")
+  operationalOpen     String   @default("10.00") @map("operational_open")
+  operationalClose    String   @default("18.00") @map("operational_close")
+  preOrderRule        String   @map("pre_order_rule")
+  minPreOrderDays     Int      @default(1) @map("min_pre_order_days")
+  isAcceptingPreOrder Boolean  @default(true) @map("is_accepting_pre_order")
+  shippingNote        String   @map("shipping_note")
+  updatedAt           DateTime @updatedAt @map("updated_at")
 
   @@map("store_settings")
+}
+
+enum TestimonialStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+model Testimonial {
+  id           String            @id @default(cuid())
+  customerName String            @map("customer_name")
+  productId    String?           @map("product_id")
+  productName  String            @map("product_name")
+  productImage String            @default("/images/products/dimsum-kukus.png") @map("product_image")
+  rating       Int               @default(5)
+  quote        String
+  status       TestimonialStatus @default(PENDING)
+  isSample     Boolean           @default(false) @map("is_sample")
+  sortOrder    Int               @default(0) @map("sort_order")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder, createdAt])
+  @@map("testimonials")
 }
 
 enum FaqCategory {

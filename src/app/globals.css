@@ -278,3 +278,103 @@ dialog.yy-checkout-dialog.yy-checkout-full-mobile[open] {
     transform: scale(1.16) rotate(-6deg);
   }
 }
+
+/* ========================================================================== */
+/* ADMIN DASHBOARD DIALOGS, DRAWERS, TOASTS & RESPONSIVE TABLES               */
+/* ========================================================================== */
+
+dialog.yy-modal-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  max-height: calc(100dvh - 32px);
+}
+
+dialog.yy-modal-dialog::backdrop {
+  background: rgba(34, 17, 7, 0.52);
+  backdrop-filter: blur(2px);
+}
+
+dialog.yy-admin-drawer {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  width: min(100vw, 480px);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: #ffffff;
+  box-shadow: -16px 0 42px rgba(52, 26, 12, 0.16);
+}
+
+dialog.yy-admin-drawer::backdrop {
+  background: rgba(34, 17, 7, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+/* Persistent manual toast popover in Top Layer */
+[popover].yy-admin-toast-popover {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  max-width: min(380px, calc(100vw - 32px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover].yy-admin-toast-popover {
+    transition: opacity 0.22s ease, transform 0.22s ease, overlay 0.22s, display 0.22s;
+    transition-behavior: allow-discrete;
+  }
+
+  [popover].yy-admin-toast-popover:popover-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    [popover].yy-admin-toast-popover:popover-open {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+/* Responsive Admin Data Table using Container Queries */
+.yy-admin-table-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+@container (width < 680px) {
+  .yy-admin-table thead {
+    display: none;
+  }
+  .yy-admin-table,
+  .yy-admin-table tbody,
+  .yy-admin-table tr,
+  .yy-admin-table td {
+    display: block;
+    width: 100%;
+  }
+  .yy-admin-table tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f2e4d8;
+  }
+  .yy-admin-table td {
+    padding: 4px 0 !important;
+  }
+  .yy-admin-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #8c644c;
+    margin-right: 6px;
+  }
+}

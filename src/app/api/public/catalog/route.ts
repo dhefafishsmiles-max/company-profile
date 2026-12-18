@@ -1,16 +1,32 @@
 import { NextResponse } from "next/server";
-import { getFaqItems, getPublicProducts, getStoreSetting } from "@/lib/data";
+import {
+  getApprovedTestimonials,
+  getFaqItems,
+  getPublicProducts,
+  getStoreSetting,
+} from "@/lib/data";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [products, store, faqs] = await Promise.all([
+  const [products, store, faqs, testimonials] = await Promise.all([
     getPublicProducts(),
     getStoreSetting(),
     getFaqItems(),
+    getApprovedTestimonials(),
   ]);
 
-  return NextResponse.json({
-    products,
-    store,
-    faqs,
-  });
+  return NextResponse.json(
+    {
+      products,
+      store,
+      faqs,
+      testimonials,
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    }
+  );
 }

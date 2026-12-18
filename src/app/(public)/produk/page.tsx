@@ -10,6 +10,7 @@ import {
   SparkleAccent,
   WaveDivider,
 } from "@/components/BrandAccents";
+import { getApprovedTestimonials } from "@/lib/data";
 import { ProductCatalogClient } from "@/components/ProductCatalogClient";
 import { HalalSection } from "@/components/HalalSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
@@ -28,7 +29,9 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function ProdukPage() {
+export default async function ProdukPage() {
+  const testimonials = await getApprovedTestimonials();
+
   return (
     <main>
       {/* 01 · HERO PRODUK (Full desktop viewport fit) */}
@@ -110,7 +113,7 @@ export default function ProdukPage() {
 
       {/* 04 · TESTIMONI */}
       <section className="bg-[#FFF8EF]">
-        <TestimonialsSection variant="produk" />
+        <TestimonialsSection variant="produk" testimonials={testimonials} />
       </section>
 
       <WaveDivider topColor="#FFF8EF" bottomColor="#FFF0DF" />

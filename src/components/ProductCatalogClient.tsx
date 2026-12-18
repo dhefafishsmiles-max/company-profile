@@ -42,7 +42,11 @@ export function ProductCatalogClient() {
 
           <p className="mt-3 lg:mt-0 lg:absolute lg:right-0 lg:top-4 inline-flex items-center gap-2 text-[14.5px] font-bold text-[#4A1D09]">
             <Calendar className="w-4 h-4 text-[#4A1D09]" />
-            <span>{store.preOrderRule}</span>
+            <span>
+              {store.isAcceptingPreOrder
+                ? store.preOrderRule
+                : "Pre-order ditutup sementara"}
+            </span>
           </p>
         </div>
 
@@ -50,6 +54,7 @@ export function ProductCatalogClient() {
         <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-[#F2D8BF] gap-y-12 md:gap-y-0">
           {products.map((product, idx) => {
             const selected = isSelected(product.id);
+            const canOrder = product.isAvailable && store.isAcceptingPreOrder;
             return (
               <MotionReveal
                 key={product.id}
@@ -65,12 +70,19 @@ export function ProductCatalogClient() {
                   />
                   <BurstAccent className="w-6 h-6 absolute top-1 left-2 -rotate-12 z-10" />
                   <SparkleAccent className="w-7 h-7 absolute top-6 right-1 z-10" />
+                  {!product.isAvailable && (
+                    <span className="absolute bottom-2 z-20 rounded-full bg-[#FFF0DF] border border-[#E7B98A] px-3 py-1 text-[12px] font-extrabold text-[#9A4D0D] shadow-xs">
+                      Habis sementara
+                    </span>
+                  )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={product.imageUrl}
                     alt={product.name}
                     loading="lazy"
-                    className="relative z-10 w-[195px] sm:w-[218px] h-auto object-contain drop-shadow-sm"
+                    className={`relative z-10 w-[195px] sm:w-[218px] h-auto object-contain drop-shadow-sm ${
+                      !product.isAvailable ? "opacity-75 grayscale-[20%]" : ""
+                    }`}
                   />
                 </div>
 
@@ -92,13 +104,22 @@ export function ProductCatalogClient() {
 
                 <button
                   type="button"
+                  disabled={!canOrder && !selected}
                   onClick={() => toggleProduct(product.id)}
                   aria-pressed={selected}
-                  className={`mt-5 min-w-[168px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[15.5px] font-bold cursor-pointer transition-all ${
-                    selected ? "yy-btn-outline" : "yy-btn-coral"
+                  className={`mt-5 min-w-[168px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[15.5px] font-bold transition-all ${
+                    !canOrder && !selected
+                      ? "bg-[#F3E5D8] text-[#8D6B55] cursor-not-allowed"
+                      : selected
+                        ? "yy-btn-outline cursor-pointer"
+                        : "yy-btn-coral cursor-pointer"
                   }`}
                 >
-                  {selected ? (
+                  {!product.isAvailable ? (
+                    <span>Habis sementara</span>
+                  ) : !store.isAcceptingPreOrder ? (
+                    <span>PO ditutup</span>
+                  ) : selected ? (
                     <>
                       <Check className="w-4 h-4" strokeWidth={2.8} />
                       <span>Terpilih</span>

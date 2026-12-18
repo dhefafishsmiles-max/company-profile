@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Calendar } from "lucide-react";
-import { getFaqItems, getStoreSetting } from "@/lib/data";
+import { getApprovedTestimonials, getFaqItems, getStoreSetting } from "@/lib/data";
 import {
   BurstAccent,
   GinghamDivider,
@@ -44,9 +44,10 @@ const BERANDA_STEPS = [
 ];
 
 export default async function HomePage() {
-  const [store, allFaqs] = await Promise.all([
+  const [store, allFaqs, testimonials] = await Promise.all([
     getStoreSetting(),
     getFaqItems(),
+    getApprovedTestimonials(),
   ]);
 
   const featuredFaqs = allFaqs.filter((f) => f.isFeatured).slice(0, 4);
@@ -280,9 +281,9 @@ export default async function HomePage() {
 
       <WaveDivider topColor="#FFF8EF" bottomColor="#FFF0DF" />
 
-      {/* 05 · CONTOH TESTIMONI */}
+      {/* 05 · TESTIMONI */}
       <section className="bg-[#FFF0DF]">
-        <TestimonialsSection variant="beranda" />
+        <TestimonialsSection variant="beranda" testimonials={testimonials} />
       </section>
 
       <WaveDivider topColor="#FFF0DF" bottomColor="#FFF8EF" flip />

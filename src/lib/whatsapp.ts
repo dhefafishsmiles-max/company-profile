@@ -9,6 +9,8 @@ export interface CheckoutCartLine {
 
 export interface CheckoutOrderDetails {
   customerName: string;
+  customerAddress: string;
+  addressLandmark: string;
   pickupDate: string; // YYYY-MM-DD
   pickupTime: string; // e.g. "14.00 WIB"
   notes: string;
@@ -43,13 +45,18 @@ export function formatShortIndonesianDate(isoDate: string): string {
   }).format(date);
 }
 
-export function getTomorrowIsoDate(): string {
+export function getMinPickupIsoDate(minDays = 1): string {
+  const safeDays = Number.isFinite(minDays) && minDays >= 0 ? Math.floor(minDays) : 1;
   const d = new Date();
-  d.setDate(d.getDate() + 1);
+  d.setDate(d.getDate() + safeDays);
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+export function getTomorrowIsoDate(): string {
+  return getMinPickupIsoDate(1);
 }
 
 export function buildCheckoutWhatsAppUrl(
@@ -68,15 +75,20 @@ export function buildCheckoutWhatsAppUrl(
     )
     .join("\n");
 
+  const landmarkLine = details.addressLandmark.trim()
+    ? `\nPatokan: ${details.addressLandmark.trim()}`
+    : "";
+
   const noteLine = details.notes.trim()
     ? `\nCatatan: ${details.notes.trim()}\n`
     : "\n";
 
   const message =
     `Halo YoungYummi! Saya ingin melakukan pre-order.\n\n` +
-    `*Detail pengambilan*\n` +
+    `*Detail pemesan & alamat*\n` +
     `Nama pemesan: ${details.customerName.trim()}\n` +
-    `Jadwal: ${formattedDate}, pukul ${details.pickupTime}\n\n` +
+    `Jadwal: ${formattedDate}, pukul ${details.pickupTime}\n` +
+    `Alamat: ${details.customerAddress.trim()}${landmarkLine}\n\n` +
     `*Produk pilihan*\n` +
     `${productLines}\n\n` +
     `*Subtotal ${totalPortions} porsi: ${formatRupiah(subtotal)}*\n` +

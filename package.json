@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
