@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     "Empat langkah mudah pre-order YoungYummi minimal H-1, jam operasional 10.00-18.00 WIB, informasi kurir, dan lokasi pengambilan di Bojongsoang, Kabupaten Bandung.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const STEPS = [
   {

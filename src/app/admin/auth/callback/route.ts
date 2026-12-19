@@ -10,7 +10,12 @@ export async function GET(request: Request) {
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const rawNext = searchParams.get("next") || "/admin";
-  const nextPath = rawNext.startsWith("/admin") ? rawNext : "/admin";
+  const nextPath =
+    rawNext.startsWith("/admin") &&
+    !rawNext.startsWith("//") &&
+    !rawNext.includes("\\")
+      ? rawNext
+      : "/admin";
 
   const supabase = await createSupabaseServerClient();
 

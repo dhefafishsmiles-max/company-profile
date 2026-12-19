@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "./prisma";
 import { resolveMediaUrl } from "./storage";
 
@@ -233,7 +234,7 @@ export const SAMPLE_TESTIMONIALS: PublicTestimonial[] = [
   },
 ];
 
-export async function getPublicProducts(): Promise<PublicProduct[]> {
+export const getPublicProducts = cache(async (): Promise<PublicProduct[]> => {
   try {
     const rows = await prisma.product.findMany({
       where: { isVisible: true },
@@ -255,9 +256,9 @@ export async function getPublicProducts(): Promise<PublicProduct[]> {
   } catch {
     return FALLBACK_PRODUCTS;
   }
-}
+});
 
-export async function getStoreSetting(): Promise<PublicStoreSetting> {
+export const getStoreSetting = cache(async (): Promise<PublicStoreSetting> => {
   try {
     const row = await prisma.storeSetting.findUnique({
       where: { id: "default" },
@@ -282,9 +283,9 @@ export async function getStoreSetting(): Promise<PublicStoreSetting> {
   } catch {
     return DEFAULT_STORE_SETTING;
   }
-}
+});
 
-export async function getFaqItems(): Promise<PublicFaqItem[]> {
+export const getFaqItems = cache(async (): Promise<PublicFaqItem[]> => {
   try {
     const rows = await prisma.faqItem.findMany({
       orderBy: { sortOrder: "asc" },
@@ -302,27 +303,29 @@ export async function getFaqItems(): Promise<PublicFaqItem[]> {
   } catch {
     return FALLBACK_FAQS;
   }
-}
+});
 
-export async function getApprovedTestimonials(): Promise<PublicTestimonial[]> {
-  try {
-    const rows = await prisma.testimonial.findMany({
-      where: { status: "APPROVED" },
-      orderBy: [{ isSample: "asc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-    });
-    if (rows.length === 0) return SAMPLE_TESTIMONIALS;
-    return rows.map((t) => ({
-      id: t.id,
-      customerName: t.customerName,
-      productId: t.productId,
-      productName: t.productName,
-      productImage: resolveMediaUrl(t.productImage),
-      rating: t.rating,
-      quote: t.quote,
-      isSample: t.isSample,
-      createdAt: t.createdAt.toISOString(),
-    }));
-  } catch {
-    return SAMPLE_TESTIMONIALS;
+export const getApprovedTestimonials = cache(
+  async (): Promise<PublicTestimonial[]> => {
+    try {
+      const rows = await prisma.testimonial.findMany({
+        where: { status: "APPROVED" },
+        orderBy: [{ isSample: "asc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+      });
+      if (rows.length === 0) return SAMPLE_TESTIMONIALS;
+      return rows.map((t) => ({
+        id: t.id,
+        customerName: t.customerName,
+        productId: t.productId,
+        productName: t.productName,
+        productImage: resolveMediaUrl(t.productImage),
+        rating: t.rating,
+        quote: t.quote,
+        isSample: t.isSample,
+        createdAt: t.createdAt.toISOString(),
+      }));
+    } catch {
+      return SAMPLE_TESTIMONIALS;
+    }
   }
-}
+);

@@ -23,7 +23,7 @@ import {
 } from "@/components/MotionPrimitives";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const BERANDA_STEPS = [
   {

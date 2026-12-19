@@ -22,7 +22,9 @@ function AdminLoginForm() {
       ? "Akun ini tidak terdaftar sebagai admin YoungYummi."
       : queryError === "link_invalid"
         ? "Tautan atur ulang kata sandi tidak valid atau sudah kedaluwarsa."
-        : ""
+        : queryError === "service_unavailable"
+          ? "Layanan autentikasi sedang gangguan sementara. Silakan coba masuk kembali beberapa saat lagi."
+          : ""
   );
 
   const handleSubmit = async (e: React.FormEvent) => {

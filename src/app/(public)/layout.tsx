@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { CheckoutDrawer } from "@/components/CheckoutDrawer";
 import { HalalCertificateModal } from "@/components/HalalCertificateModal";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function PublicLayout({
   children,

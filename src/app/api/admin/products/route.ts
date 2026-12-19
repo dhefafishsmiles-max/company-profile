@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApiAuth } from "@/lib/supabase/admin-auth";
-import { resolveMediaUrl } from "@/lib/storage";
+import { isSafeMediaUrl, resolveMediaUrl } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,11 @@ const createProductSchema = z.object({
   price: z.coerce.number().int().min(1000, "Harga minimal Rp1.000."),
   portionQty: z.coerce.number().int().min(1, "Isi per porsi minimal 1."),
   portionUnit: z.string().trim().min(1).max(30).default("buah"),
-  imageUrl: z.string().trim().min(1, "Foto produk wajib diisi."),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1, "Foto produk wajib diisi.")
+    .refine(isSafeMediaUrl, "URL foto produk harus berasal dari aset lokal atau bucket Supabase."),
   imagePath: z.string().trim().optional().nullable(),
   isVisible: z.boolean().default(true),
   isAvailable: z.boolean().default(true),
@@ -66,32 +70,46 @@ export async function POST(request: Request) {
       );
     }
 
-    const baseSlug = slugifyName(parsed.data.name);
-    let slug = baseSlug;
-    let suffix = 2;
-    while (await prisma.product.findUnique({ where: { slug } })) {
-      slug = `${baseSlug}-${suffix++}`;
-    }
-
     const maxOrder = await prisma.product.aggregate({
       _max: { sortOrder: true },
     });
 
-    const created = await prisma.product.create({
-      data: {
-        slug,
-        name: parsed.data.name,
-        description: parsed.data.description,
-        price: parsed.data.price,
-        portionQty: parsed.data.portionQty,
-        portionUnit: parsed.data.portionUnit,
-        imageUrl: parsed.data.imageUrl,
-        imagePath: parsed.data.imagePath ?? null,
-        isVisible: parsed.data.isVisible,
-        isAvailable: parsed.data.isAvailable,
-        sortOrder: (maxOrder._max.sortOrder ?? 0) + 1,
-      },
-    });
+    const baseSlug = slugifyName(parsed.data.name);
+    let created = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidateSlug =
+        attempt === 0
+          ? baseSlug
+          : `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        created = await prisma.product.create({
+          data: {
+            slug: candidateSlug,
+            name: parsed.data.name,
+            description: parsed.data.description,
+            price: parsed.data.price,
+            portionQty: parsed.data.portionQty,
+            portionUnit: parsed.data.portionUnit,
+            imageUrl: parsed.data.imageUrl,
+            imagePath: parsed.data.imagePath ?? null,
+            isVisible: parsed.data.isVisible,
+            isAvailable: parsed.data.isAvailable,
+            sortOrder: (maxOrder._max.sortOrder ?? 0) + 1,
+          },
+        });
+        break;
+      } catch (err: unknown) {
+        const code =
+          typeof err === "object" && err !== null && "code" in err
+            ? String((err as { code?: unknown }).code)
+            : "";
+        if (code !== "P2002" || attempt === 4) throw err;
+      }
+    }
+
+    if (!created) {
+      throw new Error("Gagal membuat slug unik produk.");
+    }
 
     revalidatePath("/");
     revalidatePath("/produk");

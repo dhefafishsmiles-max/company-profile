@@ -86,7 +86,9 @@ export function CartProvider({
       if (raw) {
         const parsed = JSON.parse(raw) as CartEntry[];
         if (Array.isArray(parsed)) {
-          const validIds = new Set(products.map((p) => p.id));
+          const validIds = new Set(
+            products.filter((p) => p.isAvailable).map((p) => p.id)
+          );
           const validEntries = parsed.filter(
             (e) =>
               e &&
@@ -162,6 +164,8 @@ export function CartProvider({
 
   const addProduct = useCallback(
     (productId: string) => {
+      const target = productMap.get(productId);
+      if (!target || !target.isAvailable) return;
       setEntries((prev) => {
         const existing = prev.find((e) => e.productId === productId);
         if (existing) {
@@ -173,7 +177,7 @@ export function CartProvider({
       });
       trackEvent("PRODUCT_SELECT", productId);
     },
-    [trackEvent]
+    [productMap, trackEvent]
   );
 
   const toggleProduct = useCallback(
@@ -183,11 +187,13 @@ export function CartProvider({
         if (exists) {
           return prev.filter((e) => e.productId !== productId);
         }
+        const target = productMap.get(productId);
+        if (!target || !target.isAvailable) return prev;
         trackEvent("PRODUCT_SELECT", productId);
         return [...prev, { productId, quantity: 1 }];
       });
     },
-    [trackEvent]
+    [productMap, trackEvent]
   );
 
   const setQuantity = useCallback((productId: string, qty: number) => {

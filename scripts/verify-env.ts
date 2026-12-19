@@ -361,6 +361,28 @@ async function verifyEnvFormat() {
       record("env", "NEXT_PUBLIC_SITE_URL", "FAIL", "Format URL tidak valid.");
     }
   }
+
+  // ADMIN_ALLOWED_EMAILS (recommended production security allowlist)
+  const allowedAdmins = (process.env.ADMIN_ALLOWED_EMAILS || "").trim();
+  if (!allowedAdmins) {
+    record(
+      "env",
+      "ADMIN_ALLOWED_EMAILS",
+      "WARN",
+      "Belum diset. Disarankan isi email admin di Vercel + matikan public signup di Supabase Auth."
+    );
+  } else {
+    const count = allowedAdmins
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean).length;
+    record(
+      "env",
+      "ADMIN_ALLOWED_EMAILS",
+      "PASS",
+      `${count} email admin terdaftar.`
+    );
+  }
 }
 
 async function verifyDatabase() {

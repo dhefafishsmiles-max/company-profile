@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     "Mengenal cerita dapur kecil YoungYummi, nilai yang kami pegang, komitmen kualitas dari bahan sampai kemasan, serta peluang kemitraan.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const VALUES = [
   {

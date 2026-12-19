@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     "Jawaban seputar aturan pre-order H-1, isi per porsi Dhedimsum, sertifikat halal, titik pengambilan Bojongsoang, serta pemesanan kurir.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function FaqPage() {
   const [faqs, store] = await Promise.all([getFaqItems(), getStoreSetting()]);

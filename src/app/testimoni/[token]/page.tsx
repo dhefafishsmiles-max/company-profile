@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Clock, RefreshCw, ShieldAlert, WifiOff } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getPublicProducts } from "@/lib/data";
 import { TestimonialInviteFormClient } from "@/components/TestimonialInviteFormClient";
@@ -17,13 +17,20 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 async function loadInviteState(token: string) {
-  const [invite, products] = await Promise.all([
-    prisma.testimonialInvite.findUnique({ where: { token } }).catch(() => null),
-    getPublicProducts(),
-  ]);
+  let dbError = false;
+  let invite = null;
+
+  try {
+    invite = await prisma.testimonialInvite.findUnique({ where: { token } });
+  } catch (err) {
+    console.error("Failed loading testimonial invite:", err);
+    dbError = true;
+  }
+
+  const products = await getPublicProducts();
   const now = new Date();
   const isExpired = Boolean(invite?.expiresAt && invite.expiresAt < now);
-  return { invite, products, isExpired };
+  return { invite, products, isExpired, dbError };
 }
 
 export default async function TestimonialInvitePage({
@@ -32,7 +39,7 @@ export default async function TestimonialInvitePage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const { invite, products, isExpired } = await loadInviteState(token);
+  const { invite, products, isExpired, dbError } = await loadInviteState(token);
 
   return (
     <div className="min-h-dvh bg-[#FFF8EF] flex flex-col items-center justify-center px-4 py-10 sm:py-14">
@@ -46,7 +53,35 @@ export default async function TestimonialInvitePage({
       </Link>
 
       <div className="w-full max-w-[560px] rounded-[28px] bg-[#FFFEFD] border border-[#F2D8BF] shadow-[0_14px_40px_rgba(74,29,9,0.08)] overflow-hidden">
-        {!invite ? (
+        {dbError ? (
+          <div className="px-6 sm:px-8 py-12 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center mx-auto mb-4">
+              <WifiOff className="w-7 h-7" />
+            </div>
+            <h1 className="text-[24px] font-extrabold text-[#4A1D09]">
+              Koneksi server sedang sibuk
+            </h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-[#6E4530] max-w-[380px] mx-auto">
+              Tautan testimonimu tetap aman dan belum terpakai. Silakan muat
+              ulang halaman ini beberapa saat lagi.
+            </p>
+            <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
+              <Link
+                href={`/testimoni/${encodeURIComponent(token)}`}
+                className="yy-btn-coral inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>Muat Ulang</span>
+              </Link>
+              <Link
+                href="/"
+                className="rounded-full border border-[#DFC8B2] px-6 py-3 text-[15px] font-bold text-[#4A1D09] hover:bg-[#FFF0DF]"
+              >
+                Ke Beranda
+              </Link>
+            </div>
+          </div>
+        ) : !invite ? (
           <div className="px-6 sm:px-8 py-12 text-center">
             <div className="w-14 h-14 rounded-2xl bg-[#FEECEB] text-[#DD303B] flex items-center justify-center mx-auto mb-4">
               <ShieldAlert className="w-7 h-7" />

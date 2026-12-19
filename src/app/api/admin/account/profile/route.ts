@@ -5,7 +5,7 @@ import {
   mapSupabaseUserToAdminProfile,
   requireAdminApiAuth,
 } from "@/lib/supabase/admin-auth";
-import { deletePublicMedia } from "@/lib/storage";
+import { deletePublicMedia, isSafeMediaUrl } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,12 @@ const updateProfileSchema = z.object({
     .trim()
     .min(2, "Nama tampilan minimal 2 karakter.")
     .max(80, "Nama tampilan maksimal 80 karakter."),
-  avatarUrl: z.string().trim().url().optional().nullable(),
+  avatarUrl: z
+    .string()
+    .trim()
+    .refine(isSafeMediaUrl, "URL foto profil harus berasal dari bucket Supabase.")
+    .optional()
+    .nullable(),
   avatarPath: z.string().trim().optional().nullable(),
 });
 

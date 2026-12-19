@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApiAuth } from "@/lib/supabase/admin-auth";
-import { deletePublicMedia, resolveMediaUrl } from "@/lib/storage";
+import { deletePublicMedia, isSafeMediaUrl, resolveMediaUrl } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,12 @@ const updateProductSchema = z.object({
   price: z.coerce.number().int().min(1000).optional(),
   portionQty: z.coerce.number().int().min(1).optional(),
   portionUnit: z.string().trim().min(1).max(30).optional(),
-  imageUrl: z.string().trim().min(1).optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1)
+    .refine(isSafeMediaUrl, "URL foto produk harus berasal dari aset lokal atau bucket Supabase.")
+    .optional(),
   imagePath: z.string().trim().optional().nullable(),
   isVisible: z.boolean().optional(),
   isAvailable: z.boolean().optional(),

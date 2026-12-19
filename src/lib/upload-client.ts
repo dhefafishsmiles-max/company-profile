@@ -7,12 +7,34 @@ export const CLIENT_ALLOWED_IMAGE_TYPES = [
 ] as const;
 
 export const CLIENT_MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB
+const UPLOAD_TIMEOUT_MS = 30_000;
 
 export interface SignedUploadTicket {
   signedUrl: string;
   token: string;
   path: string;
   publicUrl: string;
+}
+
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs = UPLOAD_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error(
+        "Waktu unggah habis (timeout). Periksa koneksi internet lalu coba lagi."
+      );
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -36,7 +58,7 @@ export async function uploadFileWithSignedUrl(
   signedUrl: string,
   file: File
 ): Promise<void> {
-  const res = await fetch(signedUrl, {
+  const res = await fetchWithTimeout(signedUrl, {
     method: "PUT",
     headers: {
       "Content-Type": file.type,
@@ -69,16 +91,20 @@ export async function uploadImageDirectToBucket(
     throw new Error(validationError);
   }
 
-  const ticketRes = await fetch(signedUrlEndpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      folder,
-      filename: file.name,
-      contentType: file.type,
-      fileSize: file.size,
-    }),
-  });
+  const ticketRes = await fetchWithTimeout(
+    signedUrlEndpoint,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        folder,
+        filename: file.name,
+        contentType: file.type,
+        fileSize: file.size,
+      }),
+    },
+    15_000
+  );
 
   if (!ticketRes.ok) {
     const errBody = await ticketRes.json().catch(() => ({}));

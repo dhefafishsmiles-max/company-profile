@@ -43,9 +43,30 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const isPublicAuthPage = PUBLIC_ADMIN_PATHS.has(pathname);
+
+  let user = null;
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (!error) {
+      user = data.user;
+    }
+  } catch (err) {
+    console.error("proxy auth check error:", err);
+    if (pathname.startsWith("/api/admin")) {
+      return NextResponse.json(
+        { error: "Layanan autentikasi sedang sibuk. Coba beberapa saat lagi." },
+        { status: 503 }
+      );
+    }
+    if (!isPublicAuthPage) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/admin/login";
+      loginUrl.search = "?error=service_unavailable";
+      return NextResponse.redirect(loginUrl);
+    }
+    return response;
+  }
 
   const isAuthorizedAdmin = Boolean(user && isEmailAllowedAdmin(user.email));
 
@@ -61,8 +82,6 @@ export async function proxy(request: NextRequest) {
   }
 
   // Handle /admin/* pages
-  const isPublicAuthPage = PUBLIC_ADMIN_PATHS.has(pathname);
-
   if (pathname === "/admin/login" && isAuthorizedAdmin) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin";

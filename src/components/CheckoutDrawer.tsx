@@ -175,7 +175,7 @@ export function CheckoutDrawer() {
     return entries
       .map((e) => {
         const p = map.get(e.productId);
-        if (!p) return null;
+        if (!p || !p.isAvailable) return null;
         return {
           productId: p.id,
           name: p.name,
@@ -209,6 +209,7 @@ export function CheckoutDrawer() {
 
   const handleGoToReview = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!store.isAcceptingPreOrder) return;
     setTouched(true);
     if (customerName.trim().length < 2) {
       nameInputRef.current?.focus();
@@ -226,6 +227,7 @@ export function CheckoutDrawer() {
   };
 
   const handleLaunchWhatsApp = () => {
+    if (!store.isAcceptingPreOrder) return;
     const url = buildCheckoutWhatsAppUrl(store.whatsappE164, cartLines, {
       customerName,
       customerAddress,
@@ -472,18 +474,35 @@ export function CheckoutDrawer() {
               </div>
             )}
 
-            {/* Pre-order H-1 Reminder Card */}
-            <div className="rounded-2xl bg-[#FFF2E4] px-4 py-3.5 flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-[#4A1D09] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[14px] font-extrabold text-[#4A1D09]">
-                  {store.preOrderRule}
-                </p>
-                <p className="text-[13px] text-[#6E4530]">
-                  Pesan minimal sehari sebelumnya.
-                </p>
+            {/* Pre-order H-1 Reminder or PO Closed Notice */}
+            {!store.isAcceptingPreOrder ? (
+              <div
+                role="status"
+                className="rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3.5 flex items-start gap-3"
+              >
+                <Info className="w-5 h-5 text-[#B91C1C] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[14px] font-extrabold text-[#B91C1C]">
+                    Pre-order sedang ditutup sementara
+                  </p>
+                  <p className="text-[13px] text-[#991B1B]">
+                    Saat ini YoungYummi belum menerima pre-order baru. Cek kembali beberapa saat lagi ya.
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-2xl bg-[#FFF2E4] px-4 py-3.5 flex items-start gap-3">
+                <Calendar className="w-5 h-5 text-[#4A1D09] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[14px] font-extrabold text-[#4A1D09]">
+                    {store.preOrderRule}
+                  </p>
+                  <p className="text-[13px] text-[#6E4530]">
+                    Pesan minimal sehari sebelumnya.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sticky Footer */}
@@ -501,11 +520,16 @@ export function CheckoutDrawer() {
             </p>
             <button
               type="button"
+              disabled={!store.isAcceptingPreOrder}
               onClick={() => setDrawerStep("details")}
-              className="yy-btn-coral w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-6 text-[16px] font-bold cursor-pointer"
+              className="yy-btn-coral w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-6 text-[16px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span>Lanjutkan Pesanan</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>
+                {store.isAcceptingPreOrder
+                  ? "Lanjutkan Pesanan"
+                  : "Pre-order Ditutup Sementara"}
+              </span>
+              {store.isAcceptingPreOrder && <ArrowRight className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -967,11 +991,16 @@ export function CheckoutDrawer() {
             </p>
             <button
               type="button"
+              disabled={!store.isAcceptingPreOrder}
               onClick={handleLaunchWhatsApp}
-              className="yy-btn-coral w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-6 text-[16px] font-bold cursor-pointer"
+              className="yy-btn-coral w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-6 text-[16px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <WhatsAppIcon className="w-5 h-5" />
-              <span>Lanjut ke WhatsApp</span>
+              <span>
+                {store.isAcceptingPreOrder
+                  ? "Lanjut ke WhatsApp"
+                  : "Pre-order Ditutup Sementara"}
+              </span>
             </button>
           </div>
         </div>

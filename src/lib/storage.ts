@@ -65,6 +65,21 @@ export function resolveMediaUrl(urlOrPath: string): string {
   return `/${urlOrPath}`;
 }
 
+/**
+ * Validates that a persisted media URL originates only from local `/images/`
+ * assets or this project's public Supabase Storage bucket.
+ */
+export function isSafeMediaUrl(urlOrPath: string): boolean {
+  const trimmed = urlOrPath.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/images/") && !trimmed.includes("..")) {
+    return true;
+  }
+  if (!SUPABASE_URL) return false;
+  const expectedPrefix = `${SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+  return trimmed.startsWith(expectedPrefix);
+}
+
 export interface SignedUploadRequest {
   folder: UploadFolder;
   filename: string;

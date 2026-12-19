@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "Katalog Dhedimsum oleh YoungYummi: Dimsum Kukus Rp15.000, Dimsum Goreng Keju Lumer Rp17.000, dan Dimsum Kuah Keju Creamy Rp20.000 per porsi.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function ProdukPage() {
   const testimonials = await getApprovedTestimonials();
