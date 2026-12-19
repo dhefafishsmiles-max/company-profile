@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Calendar } from "lucide-react";
 import { getApprovedTestimonials, getFaqItems, getStoreSetting } from "@/lib/data";
+import { getSiteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import {
   BurstAccent,
   GinghamDivider,
@@ -22,6 +25,12 @@ import {
   MotionReveal,
 } from "@/components/MotionPrimitives";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export const revalidate = 60;
 
@@ -56,8 +65,44 @@ export default async function HomePage() {
     "Halo YoungYummi! Saya ingin bertanya tentang pemesanan."
   );
 
+  const siteUrl = getSiteUrl();
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "FoodEstablishment",
+    name: "YoungYummi",
+    alternateName: "Dhedimsum by YoungYummi",
+    url: siteUrl,
+    logo: `${siteUrl}/images/logo-youngyummi.png`,
+    image: `${siteUrl}/opengraph-image`,
+    description:
+      "Rumah kuliner YoungYummi menghadirkan Dhedimsum halal (Dimsum Kukus, Goreng Keju Lumer, dan Kuah Keju Creamy) dengan pre-order minimal H-1.",
+    servesCuisine: "Dimsum",
+    priceRange: "Rp15.000 - Rp20.000",
+    telephone: `+${store.whatsappE164}`,
+    sameAs: [store.instagramUrl],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: store.fullAddress,
+      addressLocality: "Bojongsoang",
+      addressRegion: "Jawa Barat",
+      addressCountry: "ID",
+    },
+    areaServed: store.areaLabel,
+    openingHours: `Mo-Su ${store.operationalOpen.replace(".", ":")}-${store.operationalClose.replace(".", ":")}`,
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "YoungYummi",
+    url: siteUrl,
+    inLanguage: "id-ID",
+  };
+
   return (
     <main>
+      <JsonLd data={localBusinessSchema} />
+      <JsonLd data={websiteSchema} />
       {/* 01 · HERO (Full desktop viewport fit with GinghamDivider anchored at bottom edge) */}
       <section className="bg-[#FFF8EF] lg:min-h-[calc(100dvh-86px)] flex flex-col justify-between">
         <div className="flex-1 flex items-center">

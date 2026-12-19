@@ -28,6 +28,15 @@ export const metadata: Metadata = {
   title: "Cara Pesan",
   description:
     "Empat langkah mudah pre-order YoungYummi minimal H-1, jam operasional 10.00-18.00 WIB, informasi kurir, dan lokasi pengambilan di Bojongsoang, Kabupaten Bandung.",
+  alternates: {
+    canonical: "/cara-pesan",
+  },
+  openGraph: {
+    title: "Cara Pesan Pre-Order H-1 | YoungYummi",
+    description:
+      "Panduan pre-order Dhedimsum YoungYummi minimal H-1, jam operasional, dan lokasi pengambilan di Bojongsoang, Bandung.",
+    url: "/cara-pesan",
+  },
 };
 
 export const revalidate = 60;

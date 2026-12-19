@@ -14,6 +14,36 @@ const securityHeaders = [
   },
 ];
 
+const permanentAliases: Array<[string, string]> = [
+  ["/home", "/"],
+  ["/beranda", "/"],
+  ["/index", "/"],
+  ["/index.html", "/"],
+  ["/menu", "/produk"],
+  ["/katalog", "/produk"],
+  ["/products", "/produk"],
+  ["/product", "/produk"],
+  ["/dhedimsum", "/produk"],
+  ["/dimsum", "/produk"],
+  ["/about", "/tentang-kami"],
+  ["/about-us", "/tentang-kami"],
+  ["/tentang", "/tentang-kami"],
+  ["/profil", "/tentang-kami"],
+  ["/kontak", "/tentang-kami"],
+  ["/contact", "/tentang-kami"],
+  ["/order", "/cara-pesan"],
+  ["/pesan", "/cara-pesan"],
+  ["/cara-order", "/cara-pesan"],
+  ["/how-to-order", "/cara-pesan"],
+  ["/bantuan", "/faq"],
+  ["/tanya-jawab", "/faq"],
+  ["/help", "/faq"],
+  ["/login", "/admin/login"],
+  ["/signin", "/admin/login"],
+  ["/masuk", "/admin/login"],
+  ["/dashboard", "/admin"],
+];
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -23,6 +53,13 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/object/public/**",
       },
     ],
+  },
+  async redirects() {
+    return permanentAliases.map(([source, destination]) => ({
+      source,
+      destination,
+      statusCode: 301,
+    }));
   },
   async headers() {
     return [

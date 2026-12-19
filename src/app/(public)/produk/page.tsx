@@ -10,7 +10,9 @@ import {
   SparkleAccent,
   WaveDivider,
 } from "@/components/BrandAccents";
-import { getApprovedTestimonials } from "@/lib/data";
+import { getApprovedTestimonials, getPublicProducts } from "@/lib/data";
+import { getSiteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCatalogClient } from "@/components/ProductCatalogClient";
 import { HalalSection } from "@/components/HalalSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
@@ -25,15 +27,60 @@ export const metadata: Metadata = {
   title: "Produk Dhedimsum",
   description:
     "Katalog Dhedimsum oleh YoungYummi: Dimsum Kukus Rp15.000, Dimsum Goreng Keju Lumer Rp17.000, dan Dimsum Kuah Keju Creamy Rp20.000 per porsi.",
+  alternates: {
+    canonical: "/produk",
+  },
+  openGraph: {
+    title: "Produk Dhedimsum | YoungYummi",
+    description:
+      "Pilih Dimsum Kukus, Dimsum Goreng Keju Lumer, atau Dimsum Kuah Keju Creamy mulai Rp15.000 per porsi. Halal & pre-order minimal H-1.",
+    url: "/produk",
+  },
 };
 
 export const revalidate = 60;
 
 export default async function ProdukPage() {
-  const testimonials = await getApprovedTestimonials();
+  const [testimonials, products] = await Promise.all([
+    getApprovedTestimonials(),
+    getPublicProducts(),
+  ]);
+
+  const siteUrl = getSiteUrl();
+  const productListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Katalog Produk Dhedimsum oleh YoungYummi",
+    itemListElement: products.map((p, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Product",
+        name: p.name,
+        description: `${p.description} (${p.portionQty} ${p.portionUnit} per porsi)`,
+        image: p.imageUrl.startsWith("http")
+          ? p.imageUrl
+          : `${siteUrl}${p.imageUrl}`,
+        brand: {
+          "@type": "Brand",
+          name: "Dhedimsum by YoungYummi",
+        },
+        offers: {
+          "@type": "Offer",
+          url: `${siteUrl}/produk`,
+          priceCurrency: "IDR",
+          price: p.price,
+          availability: p.isAvailable
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        },
+      },
+    })),
+  };
 
   return (
     <main>
+      <JsonLd data={productListSchema} />
       {/* 01 · HERO PRODUK (Full desktop viewport fit) */}
       <section className="bg-[#FFF8EF] lg:min-h-[calc(100dvh-86px)] flex flex-col justify-between">
         <div className="flex-1 flex items-center">

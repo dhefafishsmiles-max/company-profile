@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin } from "lucide-react";
 import { getFaqItems, getStoreSetting } from "@/lib/data";
+import { JsonLd } from "@/components/JsonLd";
 import {
   BurstAccent,
   GinghamDivider,
@@ -19,6 +20,15 @@ export const metadata: Metadata = {
   title: "FAQ — Pertanyaan yang Sering Diajukan",
   description:
     "Jawaban seputar aturan pre-order H-1, isi per porsi Dhedimsum, sertifikat halal, titik pengambilan Bojongsoang, serta pemesanan kurir.",
+  alternates: {
+    canonical: "/faq",
+  },
+  openGraph: {
+    title: "FAQ YoungYummi — Pertanyaan yang Sering Diajukan",
+    description:
+      "Informasi lengkap aturan pre-order H-1, isi porsi Dhedimsum, sertifikat halal, lokasi Bojongsoang, dan kurir.",
+    url: "/faq",
+  },
 };
 
 export const revalidate = 60;
@@ -30,8 +40,22 @@ export default async function FaqPage() {
     "Halo YoungYummi! Saya punya pertanyaan tentang pesanan."
   );
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <main>
+      <JsonLd data={faqSchema} />
       {/* 01 · FAQ & PENGAMBILAN */}
       <section className="bg-[#FFF8EF]">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-14 sm:pb-16 lg:pb-20">

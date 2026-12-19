@@ -26,6 +26,15 @@ export const metadata: Metadata = {
   title: "Tentang Kami",
   description:
     "Mengenal cerita dapur kecil YoungYummi, nilai yang kami pegang, komitmen kualitas dari bahan sampai kemasan, serta peluang kemitraan.",
+  alternates: {
+    canonical: "/tentang-kami",
+  },
+  openGraph: {
+    title: "Tentang Kami | YoungYummi",
+    description:
+      "Cerita dapur kecil YoungYummi, komitmen kualitas halal, dan peluang kerja sama kemitraan.",
+    url: "/tentang-kami",
+  },
 };
 
 export const revalidate = 60;
