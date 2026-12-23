@@ -378,3 +378,116 @@ dialog.yy-admin-drawer::backdrop {
     margin-right: 6px;
   }
 }
+
+/* ========================================================================== */
+/* OFF-SCREEN DEFERRED RENDERING (Strictly BELOW THE FOLD sections only!)     */
+/* ========================================================================== */
+.yy-section-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 520px;
+}
+
+.yy-footer-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 340px;
+}
+
+/* ========================================================================== */
+/* MODERN SKELETON SHIMMER (semantic aria-busy="true", OKLab, reduced-motion) */
+/* ========================================================================== */
+.yy-skeleton[aria-busy="true"] {
+  --skeleton-surface: #fff8ef;
+  --skeleton-ink: #4a1d09;
+  --skeleton-tone: color-mix(in oklab, var(--skeleton-surface) 88%, var(--skeleton-ink));
+  --skeleton-highlight: color-mix(in oklab, var(--skeleton-surface) 97%, #ffffff);
+}
+
+.yy-skeleton-light[aria-busy="true"] {
+  --skeleton-surface: #ffffff;
+  --skeleton-ink: #6e4530;
+  --skeleton-tone: color-mix(in oklab, var(--skeleton-surface) 89%, var(--skeleton-ink));
+  --skeleton-highlight: color-mix(in oklab, var(--skeleton-surface) 98%, #ffffff);
+}
+
+@media (forced-colors: active) {
+  .yy-skeleton[aria-busy="true"] {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+
+  .yy-skeleton[aria-busy="true"] :is(.yy-sk-bar, .yy-sk-block, h1, h2, h3, p, button, img) {
+    forced-color-adjust: none;
+  }
+}
+
+.yy-skeleton[aria-busy="true"] :is(.yy-sk-bar, .yy-sk-block, button, img) {
+  background-color: var(--skeleton-tone);
+  color: transparent;
+  border-color: transparent;
+  user-select: none;
+}
+
+.yy-skeleton[aria-busy="true"] .yy-sk-bar {
+  display: block;
+  border-radius: 9999px;
+}
+
+.yy-skeleton[aria-busy="true"] .yy-sk-block {
+  display: block;
+  border-radius: 18px;
+}
+
+.yy-skeleton[aria-busy="true"] :is(button) > * {
+  visibility: hidden;
+}
+
+@supports not (clip-path: shape(from 0 0, close)) {
+  .yy-skeleton[aria-busy="true"] :is(.yy-sk-bar, .yy-sk-block) {
+    border-radius: 12px;
+  }
+}
+
+/* Subtle shimmer placeholder behind images while downloading over slow networks */
+.yy-img-shimmer {
+  background-color: color-mix(in oklab, #fce6cf 65%, #fff8ef);
+}
+
+@keyframes yy-shimmer-slide {
+  0% {
+    background-position: -220px 0;
+  }
+  100% {
+    background-position: calc(100vw + 220px) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yy-skeleton[aria-busy="true"] :is(.yy-sk-bar, .yy-sk-block, button, img) {
+    background-image: linear-gradient(
+      110deg,
+      transparent 0%,
+      transparent 35%,
+      var(--skeleton-highlight) 50%,
+      transparent 65%,
+      transparent 100%
+    );
+    background-size: 280px 100%;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    animation: yy-shimmer-slide 1.75s linear infinite;
+  }
+
+  .yy-img-shimmer {
+    background-image: linear-gradient(
+      110deg,
+      transparent 0%,
+      transparent 35%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 65%,
+      transparent 100%
+    );
+    background-size: 260px 100%;
+    background-repeat: no-repeat;
+    animation: yy-shimmer-slide 2s linear infinite;
+  }
+}

@@ -359,7 +359,7 @@ export function CheckoutDrawer() {
                     <div className="w-[62px] h-[62px] rounded-full bg-[#FCE6CF] flex items-center justify-center shrink-0 overflow-hidden p-1">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={product?.imageUrl || "/images/products/dimsum-kukus.png"}
+                        src={product?.imageUrl || "/images/products/dimsum-kukus.webp"}
                         alt={item.name}
                         fetchPriority="low"
                         className="w-full h-full object-contain"
@@ -879,7 +879,7 @@ export function CheckoutDrawer() {
                         <div className="w-11 h-11 rounded-full bg-[#FCE6CF] p-1 flex items-center justify-center shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={product?.imageUrl || "/images/products/dimsum-kukus.png"}
+                            src={product?.imageUrl || "/images/products/dimsum-kukus.webp"}
                             alt={item.name}
                             fetchPriority="low"
                             className="w-full h-full object-contain"
@@ -1033,7 +1033,7 @@ export function CheckoutDrawer() {
           <div className="flex-1 overflow-y-auto px-7 pb-8 flex flex-col items-center justify-center text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/illustrations/maskot-whatsapp.png"
+              src="/images/illustrations/maskot-whatsapp.webp"
               alt="Maskot YoungYummi menuju WhatsApp"
               fetchPriority="low"
               className="w-[175px] sm:w-[205px] h-auto mb-5"
@@ -1051,7 +1051,7 @@ export function CheckoutDrawer() {
                 <div className="w-10 h-10 rounded-full bg-[#FCE6CF] p-1 shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/products/dimsum-kukus.png"
+                    src="/images/products/dimsum-kukus.webp"
                     alt=""
                     fetchPriority="low"
                     className="w-full h-full object-contain"

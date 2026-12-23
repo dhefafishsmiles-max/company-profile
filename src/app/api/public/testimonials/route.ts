@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     }
 
     let productName = invite.productName || "Dhedimsum YoungYummi";
-    let productImage = "/images/products/dimsum-kukus.png";
+    let productImage = "/images/products/dimsum-kukus.webp";
     let resolvedProductId: string | null = invite.productId ?? null;
 
     const targetProductId = parsed.data.productId || invite.productId;

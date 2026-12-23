@@ -2,8 +2,7 @@ import React from "react";
 import { getPublicProducts, getStoreSetting } from "@/lib/data";
 import { CartProvider } from "@/components/CartContext";
 import { Navbar } from "@/components/Navbar";
-import { CheckoutDrawer } from "@/components/CheckoutDrawer";
-import { HalalCertificateModal } from "@/components/HalalCertificateModal";
+import { PublicOverlaysClient } from "@/components/PublicOverlaysClient";
 
 export const revalidate = 60;
 
@@ -21,8 +20,7 @@ export default async function PublicLayout({
     <CartProvider products={products} store={store}>
       <Navbar />
       <div className="flex-1 flex flex-col">{children}</div>
-      <CheckoutDrawer />
-      <HalalCertificateModal />
+      <PublicOverlaysClient />
     </CartProvider>
   );
 }

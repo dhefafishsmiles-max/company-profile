@@ -77,7 +77,7 @@ export default async function FaqPage() {
               <div className="lg:hidden my-6 flex justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/maskot-faq.png"
+                  src="/images/illustrations/maskot-faq.webp"
                   alt="Maskot YoungYummi siap membantu pertanyaanmu"
                   fetchPriority="high"
                   className="w-[240px] sm:w-[280px] h-auto"
@@ -95,7 +95,7 @@ export default async function FaqPage() {
                 <BurstAccent className="w-6 h-6 absolute top-4 left-4 -rotate-12" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/maskot-faq.png"
+                  src="/images/illustrations/maskot-faq.webp"
                   alt="Maskot YoungYummi siap membantu pertanyaanmu"
                   fetchPriority="high"
                   width={400}

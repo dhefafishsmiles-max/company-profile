@@ -61,7 +61,7 @@ model Testimonial {
   customerName String            @map("customer_name")
   productId    String?           @map("product_id")
   productName  String            @map("product_name")
-  productImage String            @default("/images/products/dimsum-kukus.png") @map("product_image")
+  productImage String            @default("/images/products/dimsum-kukus.webp") @map("product_image")
   rating       Int               @default(5)
   quote        String
   status       TestimonialStatus @default(PENDING)

@@ -137,7 +137,7 @@ export default async function ProdukPage() {
                 <SparkleAccent className="w-7 h-7 sm:w-8 sm:h-8 absolute top-8 right-4" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/hero-produk.png"
+                  src="/images/illustrations/hero-produk.webp"
                   alt="Ilustrasi paket sajian Dhedimsum YoungYummi"
                   fetchPriority="high"
                   width={520}
@@ -172,7 +172,7 @@ export default async function ProdukPage() {
             <div className="flex flex-col lg:flex-row items-center gap-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/illustrations/tas-dan-ponsel.png"
+                src="/images/illustrations/tas-dan-ponsel.webp"
                 alt="Ilustrasi pemesanan YoungYummi"
                 loading="lazy"
                 className="w-[140px] sm:w-[165px] h-auto shrink-0"

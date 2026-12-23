@@ -18,7 +18,7 @@ export default function NotFoundPage() {
       <Link href="/" className="mb-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/logo-youngyummi.png"
+          src="/images/logo-youngyummi.webp"
           alt="YoungYummi"
           className="h-14 sm:h-16 w-auto object-contain"
         />

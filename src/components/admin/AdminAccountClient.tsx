@@ -240,7 +240,7 @@ export function AdminAccountClient({
                 />
               </label>
               <p className="mt-1.5 text-[12.5px] text-[#7A4F38]">
-                JPG, PNG, atau WebP, maksimal 3 MB
+                JPG, PNG, atau WebP (otomatis dikonversi ke WebP, maks. 3 MB)
               </p>
             </div>
           </div>

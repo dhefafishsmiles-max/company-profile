@@ -66,7 +66,7 @@ export function ProductCatalogClient() {
                 <div className="relative w-[220px] h-[205px] sm:w-[248px] sm:h-[228px] flex items-center justify-center mb-5">
                   <div
                     aria-hidden="true"
-                    className="absolute inset-3 rounded-[48%] bg-[#FCE6CF] -rotate-6"
+                    className="absolute inset-3 rounded-[48%] bg-[#FCE6CF] -rotate-6 yy-img-shimmer"
                   />
                   <BurstAccent className="w-6 h-6 absolute top-1 left-2 -rotate-12 z-10" />
                   <SparkleAccent className="w-7 h-7 absolute top-6 right-1 z-10" />
@@ -79,8 +79,18 @@ export function ProductCatalogClient() {
                   <img
                     src={product.imageUrl}
                     alt={product.name}
+                    width={220}
+                    height={220}
                     loading="lazy"
-                    className={`relative z-10 w-[195px] sm:w-[218px] h-auto object-contain drop-shadow-sm ${
+                    decoding="async"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallbackApplied) {
+                        img.dataset.fallbackApplied = "1";
+                        img.src = "/images/products/dimsum-kukus.webp";
+                      }
+                    }}
+                    className={`relative z-10 w-[195px] sm:w-[218px] h-auto aspect-square object-contain drop-shadow-sm ${
                       !product.isAvailable ? "opacity-75 grayscale-[20%]" : ""
                     }`}
                   />

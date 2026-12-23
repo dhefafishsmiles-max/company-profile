@@ -8,13 +8,13 @@ const DOC_TABS = [
   {
     key: "sertifikat",
     label: "Sertifikat Halal",
-    src: "/images/certificates/sertifikat-dhedimsum.png",
+    src: "/images/certificates/sertifikat-dhedimsum.webp",
     alt: "Sertifikat Halal Dhedimsum",
   },
   {
     key: "lampiran",
     label: "Lampiran Daftar Produk",
-    src: "/images/certificates/lampiran-dhedimsum.png",
+    src: "/images/certificates/lampiran-dhedimsum.webp",
     alt: "Lampiran Daftar Produk Halal Dhedimsum",
   },
 ] as const;

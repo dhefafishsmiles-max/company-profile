@@ -50,11 +50,18 @@ export function getSupabaseServiceClient(): SupabaseClient | null {
  * - Bare Supabase object paths (e.g. `products/173...-dimsum.webp`) resolve against the public bucket.
  */
 export function resolveMediaUrl(urlOrPath: string): string {
-  if (!urlOrPath) return "/images/products/dimsum-kukus.png";
+  if (!urlOrPath) return "/images/products/dimsum-kukus.webp";
   if (urlOrPath.startsWith("http://") || urlOrPath.startsWith("https://")) {
     return urlOrPath;
   }
   if (urlOrPath.startsWith("/")) {
+    // Safety mapping if a legacy local product .png path is still cached in DB
+    if (/^\/images\/(products|illustrations|certificates)\/.+\.png$/i.test(urlOrPath)) {
+      return urlOrPath.replace(/\.png$/i, ".webp");
+    }
+    if (urlOrPath === "/images/logo-youngyummi.png") {
+      return "/images/logo-youngyummi.webp";
+    }
     return urlOrPath;
   }
   if (SUPABASE_URL) {

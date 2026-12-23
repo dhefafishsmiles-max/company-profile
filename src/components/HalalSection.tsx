@@ -22,7 +22,10 @@ export function HalalSection({
   const { openHalalModal } = useCart();
 
   return (
-    <section id="sertifikat-halal" className="bg-[#FFF0DF]">
+    <section
+      id="sertifikat-halal"
+      className="bg-[#FFF0DF] yy-section-deferred"
+    >
       <GinghamDivider topColor={topColor} bottomColor="#FFF0DF" />
 
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8 lg:px-10 py-14 sm:py-16 lg:py-20">
@@ -70,7 +73,7 @@ export function HalalSection({
               <div className="w-[46%] max-w-[260px] rounded-2xl bg-white p-1.5 sm:p-2 border border-[#EED7BF] shadow-md -rotate-3 group-hover:-rotate-1 transition-transform">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/certificates/sertifikat-dhedimsum.png"
+                  src="/images/certificates/sertifikat-dhedimsum.webp"
                   alt="Sertifikat Halal Dhedimsum"
                   loading="lazy"
                   className="w-full h-auto rounded-lg"
@@ -79,7 +82,7 @@ export function HalalSection({
               <div className="w-[46%] max-w-[260px] rounded-2xl bg-white p-1.5 sm:p-2 border border-[#EED7BF] shadow-md rotate-3 group-hover:rotate-1 transition-transform mt-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/certificates/lampiran-dhedimsum.png"
+                  src="/images/certificates/lampiran-dhedimsum.webp"
                   alt="Lampiran Daftar Produk Halal Dhedimsum"
                   loading="lazy"
                   className="w-full h-auto rounded-lg"

@@ -72,7 +72,7 @@ export default async function HomePage() {
     name: "YoungYummi",
     alternateName: "Dhedimsum by YoungYummi",
     url: siteUrl,
-    logo: `${siteUrl}/images/logo-youngyummi.png`,
+    logo: `${siteUrl}/images/logo-youngyummi.webp`,
     image: `${siteUrl}/opengraph-image`,
     description:
       "Rumah kuliner YoungYummi menghadirkan Dhedimsum halal (Dimsum Kukus, Goreng Keju Lumer, dan Kuah Keju Creamy) dengan pre-order minimal H-1.",
@@ -160,7 +160,7 @@ export default async function HomePage() {
                 <SparkleAccent className="w-6 h-6 absolute bottom-12 left-4 hidden sm:block" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/hero-rumah.png"
+                  src="/images/illustrations/hero-rumah.webp"
                   alt="Ilustrasi rumah dapur YoungYummi menyambut pembeli"
                   fetchPriority="high"
                   width={560}
@@ -199,7 +199,7 @@ export default async function HomePage() {
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/illustrations/hero-trio.png"
+                src="/images/illustrations/hero-trio.webp"
                 alt="Tiga varian Dhedimsum: Kukus, Goreng Keju Lumer, dan Kuah Keju Creamy"
                 loading="lazy"
                 className="relative z-10 w-full max-w-[320px] sm:max-w-[420px] h-auto"
@@ -271,7 +271,7 @@ export default async function HomePage() {
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/tas-dan-ponsel.png"
+                  src="/images/illustrations/tas-dan-ponsel.webp"
                   alt="Ilustrasi tas belanja dan pemesanan WhatsApp"
                   loading="lazy"
                   className="w-[180px] sm:w-[205px] h-auto"

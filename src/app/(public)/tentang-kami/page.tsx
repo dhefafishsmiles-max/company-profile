@@ -110,7 +110,7 @@ export default async function TentangKamiPage() {
                 <SparkleAccent className="w-7 h-7 sm:w-8 sm:h-8 absolute top-6 right-4 sm:right-6" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/dapur.png"
+                  src="/images/illustrations/dapur.webp"
                   alt="Ilustrasi tim YoungYummi memasak di dapur"
                   fetchPriority="high"
                   width={520}
@@ -294,7 +294,7 @@ export default async function TentangKamiPage() {
                 <SparkleAccent className="w-7 h-7 absolute top-8 right-0" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/hero-rumah.png"
+                  src="/images/illustrations/hero-rumah.webp"
                   alt="Rumah dapur YoungYummi"
                   loading="lazy"
                   className="w-full max-w-[400px] h-auto"
@@ -334,7 +334,7 @@ export default async function TentangKamiPage() {
               <div className="lg:hidden my-7 flex justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/hero-rumah.png"
+                  src="/images/illustrations/hero-rumah.webp"
                   alt="Rumah dapur YoungYummi"
                   loading="lazy"
                   className="w-full max-w-[300px] h-auto"

@@ -105,7 +105,7 @@ export function AdminShell({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-youngyummi.png"
+            src="/images/logo-youngyummi.webp"
             alt="YoungYummi Admin"
             className="h-12 w-auto object-contain"
           />
@@ -169,7 +169,7 @@ export function AdminShell({
             <SparkleAccent className="w-4 h-4 absolute -right-5 top-0" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/products/dimsum-kukus.png"
+              src="/images/products/dimsum-kukus.webp"
               alt=""
               className="w-[88px] h-auto object-contain drop-shadow-sm"
             />

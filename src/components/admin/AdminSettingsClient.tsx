@@ -310,7 +310,7 @@ export function AdminSettingsClient({
               <SparkleAccent className="w-5 h-5 absolute -right-7 top-1" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/products/dimsum-kukus.png"
+                src="/images/products/dimsum-kukus.webp"
                 alt="Pratinjau Dhedimsum"
                 className="w-24 h-auto object-contain drop-shadow-sm"
               />

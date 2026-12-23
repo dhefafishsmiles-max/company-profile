@@ -16,7 +16,7 @@ export function Footer({ topColor = "#FFF8EF" }: { topColor?: string }) {
   };
 
   return (
-    <footer className="bg-[#FFF8EF] text-[#552711]">
+    <footer className="bg-[#FFF8EF] text-[#552711] yy-footer-deferred">
       <GinghamDivider topColor={topColor} bottomColor="#FFF8EF" />
 
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-10 pt-10 pb-8">
@@ -25,7 +25,7 @@ export function Footer({ topColor = "#FFF8EF" }: { topColor?: string }) {
           <div className="md:col-span-4 space-y-3">
             <Link href="/" className="inline-block">
               <Image
-                src="/images/logo-youngyummi.png"
+                src="/images/logo-youngyummi.webp"
                 alt="YoungYummi"
                 width={150}
                 height={64}

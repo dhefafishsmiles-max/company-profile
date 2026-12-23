@@ -156,7 +156,7 @@ export default async function CaraPesanPage() {
                 <SparkleAccent className="w-7 h-7 sm:w-8 sm:h-8 absolute top-8 right-4" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/illustrations/hero-cara-pesan.png"
+                  src="/images/illustrations/hero-cara-pesan.webp"
                   alt="Ilustrasi tas belanja YoungYummi dan WhatsApp"
                   fetchPriority="high"
                   width={500}
@@ -424,7 +424,7 @@ export default async function CaraPesanPage() {
             <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/illustrations/tas-dan-ponsel.png"
+                src="/images/illustrations/tas-dan-ponsel.webp"
                 alt="Tas pesanan dan WhatsApp YoungYummi"
                 loading="lazy"
                 className="w-[180px] sm:w-[230px] lg:w-[260px] h-auto"

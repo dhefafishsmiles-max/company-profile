@@ -104,7 +104,7 @@ export function TestimonialsSection({
   const showDesktopArrows = variant === "produk" || pageCount > 1;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-10 py-14 sm:py-16 lg:py-20">
+    <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-10 py-14 sm:py-16 lg:py-20 yy-section-deferred">
       <div className="text-center mb-10 sm:mb-12">
         <KickerLabel centered>Testimoni</KickerLabel>
         <h2 className="mt-2 text-[34px] sm:text-[42px] lg:text-[46px] font-extrabold leading-[1.12] tracking-tight text-[#4A1D09] inline-flex items-center justify-center gap-2.5 flex-wrap">

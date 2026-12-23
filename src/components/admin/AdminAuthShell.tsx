@@ -10,7 +10,7 @@ export function AdminAuthShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo-youngyummi.png"
+              src="/images/logo-youngyummi.webp"
               alt="YoungYummi"
               className="h-14 sm:h-16 w-auto object-contain"
             />
@@ -63,7 +63,7 @@ export function AdminAuthShell({ children }: { children: React.ReactNode }) {
               <SparkleAccent className="w-6 h-6 lg:w-7 lg:h-7 absolute -right-7 top-1" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/products/dimsum-kukus.png"
+                src="/images/products/dimsum-kukus.webp"
                 alt="Ilustrasi Dhedimsum kukus hangat"
                 className="w-[155px] sm:w-[185px] lg:w-[230px] h-auto object-contain drop-shadow-md"
               />

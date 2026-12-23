@@ -34,7 +34,7 @@ export function Navbar() {
           className="flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DD303B] rounded-lg"
         >
           <Image
-            src="/images/logo-youngyummi.png"
+            src="/images/logo-youngyummi.webp"
             alt="YoungYummi"
             width={142}
             height={61}

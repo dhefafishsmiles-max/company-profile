@@ -18,7 +18,7 @@ export function PartnershipSection() {
   const collabHref = buildPartnershipWhatsAppUrl(store.whatsappE164);
 
   return (
-    <section id="kemitraan" className="bg-[#FFF8EF]">
+    <section id="kemitraan" className="bg-[#FFF8EF] yy-section-deferred">
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8 lg:px-10 py-14 sm:py-16 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
           {/* Left Copy on Desktop; Mobile stacks Title -> Image -> Copy + Grid + CTA */}
@@ -35,7 +35,7 @@ export function PartnershipSection() {
               <SparkleAccent className="w-7 h-7 absolute top-2 right-6" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/illustrations/kemitraan.png"
+                src="/images/illustrations/kemitraan.webp"
                 alt="Ilustrasi kemitraan YoungYummi"
                 loading="lazy"
                 className="w-full max-w-[320px] h-auto"
@@ -82,7 +82,7 @@ export function PartnershipSection() {
             <SparkleAccent className="w-8 h-8 absolute top-2 right-6" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/illustrations/kemitraan.png"
+              src="/images/illustrations/kemitraan.webp"
               alt="Ilustrasi kemitraan YoungYummi"
               loading="lazy"
               className="w-full max-w-[480px] h-auto"

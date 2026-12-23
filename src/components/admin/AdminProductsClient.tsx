@@ -178,7 +178,7 @@ export function AdminProductsClient({
     }
 
     const imageUrl =
-      formImageUrl.trim() || "/images/products/dimsum-kukus.png";
+      formImageUrl.trim() || "/images/products/dimsum-kukus.webp";
 
     setSaving(true);
     try {
@@ -645,7 +645,7 @@ export function AdminProductsClient({
                     />
                   </label>
                   <p className="mt-1.5 text-[12.5px] text-[#7A4F38]">
-                    JPG, PNG, atau WebP, maksimal 3 MB
+                    JPG, PNG, atau WebP (otomatis dikonversi ke WebP, maks. 3 MB)
                   </p>
                 </div>
               </div>
@@ -658,7 +658,7 @@ export function AdminProductsClient({
                     : "Unggah foto produk"}
                 </span>
                 <span className="mt-1 text-[12.5px] text-[#7A4F38]">
-                  JPG, PNG, atau WebP, maksimal 3 MB
+                  JPG, PNG, atau WebP (otomatis dikonversi ke WebP, maks. 3 MB)
                 </span>
                 <input
                   type="file"
