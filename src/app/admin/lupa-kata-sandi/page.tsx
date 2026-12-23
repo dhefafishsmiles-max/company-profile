@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Mail, Send } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Mail, Send } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { AdminAuthShell } from "@/components/admin/AdminAuthShell";
 
@@ -114,10 +114,11 @@ export default function AdminForgotPasswordPage() {
                   spellCheck={false}
                   enterKeyHint="done"
                   required
+                  disabled={loading}
                   placeholder="admin@youngyummi.id"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-[#B9A496] bg-white pl-10 pr-4 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#9D8272] focus:outline-2 focus:outline-[#DD303B] focus:border-[#DD303B]"
+                  className="w-full rounded-xl border border-[#B9A496] bg-white pl-10 pr-4 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#9D8272] focus:outline-2 focus:outline-[#DD303B] focus:border-[#DD303B] disabled:opacity-65 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -125,10 +126,24 @@ export default function AdminForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F04438] hover:bg-[#DD303B] text-white py-3.5 px-6 text-[16px] font-extrabold shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+              aria-busy={loading}
+              className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#F04438] hover:bg-[#DD303B] text-white py-3.5 px-6 text-[16px] font-extrabold shadow-xs transition-colors cursor-pointer disabled:opacity-75 disabled:cursor-wait"
             >
-              <span>{loading ? "Mengirim..." : "Kirim tautan"}</span>
-              <Send className="w-4 h-4" />
+              {loading ? (
+                <>
+                  <Loader2
+                    aria-hidden="true"
+                    className="w-5 h-5 animate-spin motion-reduce:animate-none"
+                    strokeWidth={2.6}
+                  />
+                  <span>Mengirim tautan...</span>
+                </>
+              ) : (
+                <>
+                  <span>Kirim tautan</span>
+                  <Send className="w-4 h-4" />
+                </>
+              )}
             </button>
 
             <div className="pt-2 text-center">

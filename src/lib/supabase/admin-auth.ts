@@ -12,13 +12,17 @@ export interface AdminUserProfile {
   initials: string;
 }
 
+function stripWrappingQuotes(value: string): string {
+  return value.trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
 export function isEmailAllowedAdmin(email?: string | null): boolean {
   if (!email) return false;
-  const rawList = (process.env.ADMIN_ALLOWED_EMAILS || "").trim();
+  const rawList = stripWrappingQuotes(process.env.ADMIN_ALLOWED_EMAILS || "");
   if (!rawList) return true;
   const allowed = rawList
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
+    .split(/[,;\n]+/)
+    .map((e) => stripWrappingQuotes(e).toLowerCase())
     .filter(Boolean);
   if (allowed.length === 0) return true;
   return allowed.includes(email.trim().toLowerCase());

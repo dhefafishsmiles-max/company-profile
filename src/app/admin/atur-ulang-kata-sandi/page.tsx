@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Loader2,
   Lock,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -55,6 +56,7 @@ export default function AdminResetPasswordPage() {
           error.message ||
             "Sesi pengaturan ulang sudah kedaluwarsa. Minta tautan baru di halaman Lupa Kata Sandi."
         );
+        setLoading(false);
         return;
       }
 
@@ -62,7 +64,6 @@ export default function AdminResetPasswordPage() {
       router.replace("/admin/login?reset=success");
     } catch {
       setErrorMsg("Gagal memperbarui kata sandi. Coba lagi.");
-    } finally {
       setLoading(false);
     }
   };
@@ -107,10 +108,11 @@ export default function AdminResetPasswordPage() {
                 enterKeyHint="next"
                 required
                 minLength={8}
+                disabled={loading}
                 placeholder="Minimal 8 karakter"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#B9A496] bg-white pl-10 pr-11 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#9D8272] focus:outline-2 focus:outline-[#DD303B]"
+                className="w-full rounded-xl border border-[#B9A496] bg-white pl-10 pr-11 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#9D8272] focus:outline-2 focus:outline-[#DD303B] disabled:opacity-65 disabled:cursor-not-allowed"
               />
               <button
                 type="button"
@@ -149,10 +151,11 @@ export default function AdminResetPasswordPage() {
                 enterKeyHint="done"
                 required
                 minLength={8}
+                disabled={loading}
                 placeholder="Ulangi kata sandi baru"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#B9A496] bg-white pl-10 pr-11 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#9D8272] focus:outline-2 focus:outline-[#DD303B]"
+                className="w-full rounded-xl border border-[#B9A496] bg-white pl-10 pr-11 py-3 text-[15px] text-[#4A1D09] placeholder:text-[#9D8272] focus:outline-2 focus:outline-[#DD303B] disabled:opacity-65 disabled:cursor-not-allowed"
               />
               <button
                 type="button"
@@ -188,10 +191,24 @@ export default function AdminResetPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F04438] hover:bg-[#DD303B] text-white py-3.5 px-6 text-[16px] font-extrabold shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+            aria-busy={loading}
+            className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#F04438] hover:bg-[#DD303B] text-white py-3.5 px-6 text-[16px] font-extrabold shadow-xs transition-colors cursor-pointer disabled:opacity-75 disabled:cursor-wait"
           >
-            <Check className="w-5 h-5" strokeWidth={2.8} />
-            <span>{loading ? "Menyimpan..." : "Simpan kata sandi"}</span>
+            {loading ? (
+              <>
+                <Loader2
+                  aria-hidden="true"
+                  className="w-5 h-5 animate-spin motion-reduce:animate-none"
+                  strokeWidth={2.6}
+                />
+                <span>Menyimpan kata sandi...</span>
+              </>
+            ) : (
+              <>
+                <Check className="w-5 h-5" strokeWidth={2.8} />
+                <span>Simpan kata sandi</span>
+              </>
+            )}
           </button>
 
           <div className="pt-2 text-center">
