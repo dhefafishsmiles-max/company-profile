@@ -1,5 +1,9 @@
 import React from "react";
-import { getPublicProducts, getStoreSetting } from "@/lib/data";
+import {
+  getPublicProductLines,
+  getPublicProducts,
+  getStoreSetting,
+} from "@/lib/data";
 import { CartProvider } from "@/components/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { PublicOverlaysClient } from "@/components/PublicOverlaysClient";
@@ -11,13 +15,14 @@ export default async function PublicLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [products, store] = await Promise.all([
+  const [productLines, products, store] = await Promise.all([
+    getPublicProductLines(),
     getPublicProducts(),
     getStoreSetting(),
   ]);
 
   return (
-    <CartProvider products={products} store={store}>
+    <CartProvider productLines={productLines} products={products} store={store}>
       <Navbar />
       <div className="flex-1 flex flex-col">{children}</div>
       <PublicOverlaysClient />

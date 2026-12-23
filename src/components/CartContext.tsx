@@ -10,7 +10,11 @@ import React, {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
-import type { PublicProduct, PublicStoreSetting } from "@/lib/data";
+import type {
+  PublicProduct,
+  PublicProductLine,
+  PublicStoreSetting,
+} from "@/lib/data";
 
 export type CheckoutStep = "cart" | "details" | "review" | "whatsapp";
 
@@ -20,6 +24,7 @@ export interface CartEntry {
 }
 
 interface CartContextValue {
+  productLines: PublicProductLine[];
   products: PublicProduct[];
   store: PublicStoreSetting;
   entries: CartEntry[];
@@ -64,10 +69,12 @@ function getOrCreateSessionId(): string {
 }
 
 export function CartProvider({
+  productLines,
   products,
   store,
   children,
 }: {
+  productLines: PublicProductLine[];
   products: PublicProduct[];
   store: PublicStoreSetting;
   children: React.ReactNode;
@@ -243,6 +250,7 @@ export function CartProvider({
 
   const value = useMemo<CartContextValue>(
     () => ({
+      productLines,
       products,
       store,
       entries,
@@ -267,6 +275,7 @@ export function CartProvider({
       trackEvent,
     }),
     [
+      productLines,
       products,
       store,
       entries,

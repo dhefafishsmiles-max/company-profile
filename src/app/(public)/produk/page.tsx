@@ -50,7 +50,7 @@ export default async function ProdukPage() {
   const productListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Katalog Produk Dhedimsum oleh YoungYummi",
+    name: "Katalog Produk YoungYummi",
     itemListElement: products.map((p, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
@@ -63,7 +63,7 @@ export default async function ProdukPage() {
           : `${siteUrl}${p.imageUrl}`,
         brand: {
           "@type": "Brand",
-          name: "Dhedimsum by YoungYummi",
+          name: `${p.productLineName} by YoungYummi`,
         },
         offers: {
           "@type": "Offer",

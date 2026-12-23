@@ -2,9 +2,20 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import { resolveMediaUrl } from "./storage";
 
+export interface PublicProductLine {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  logoUrl: string;
+  sortOrder: number;
+}
+
 export interface PublicProduct {
   id: string;
   slug: string;
+  productLineId: string;
+  productLineName: string;
   name: string;
   description: string;
   price: number;
@@ -73,10 +84,24 @@ export const DEFAULT_STORE_SETTING: PublicStoreSetting = {
   shippingNote: "Pembeli memesan kurir dan menanggung ongkos kirim.",
 };
 
+export const FALLBACK_PRODUCT_LINES: PublicProductLine[] = [
+  {
+    id: "line-dhedimsum",
+    slug: "dhedimsum",
+    name: "Dhedimsum",
+    description:
+      "Tiga pilihan dimsum dari YoungYummi. Pilih satu atau beberapa varian sekaligus.",
+    logoUrl: "/images/logo-dhedimsum.webp",
+    sortOrder: 1,
+  },
+];
+
 export const FALLBACK_PRODUCTS: PublicProduct[] = [
   {
     id: "fallback-kukus",
     slug: "dimsum-kukus",
+    productLineId: "line-dhedimsum",
+    productLineName: "Dhedimsum",
     name: "Dimsum Kukus",
     description: "Lembut dengan isian gurih.",
     price: 15000,
@@ -89,6 +114,8 @@ export const FALLBACK_PRODUCTS: PublicProduct[] = [
   {
     id: "fallback-goreng",
     slug: "dimsum-goreng-keju-lumer",
+    productLineId: "line-dhedimsum",
+    productLineName: "Dhedimsum",
     name: "Dimsum Goreng Keju Lumer",
     description: "Renyah di luar, keju lumer di dalam.",
     price: 17000,
@@ -101,6 +128,8 @@ export const FALLBACK_PRODUCTS: PublicProduct[] = [
   {
     id: "fallback-kuah",
     slug: "dimsum-kuah-keju-creamy",
+    productLineId: "line-dhedimsum",
+    productLineName: "Dhedimsum",
     name: "Dimsum Kuah Keju Creamy",
     description: "Kuah keju yang gurih dan lembut.",
     price: 20000,
@@ -234,16 +263,55 @@ export const SAMPLE_TESTIMONIALS: PublicTestimonial[] = [
   },
 ];
 
+export const getPublicProductLines = cache(
+  async (): Promise<PublicProductLine[]> => {
+    try {
+      const rows = await prisma.productLine.findMany({
+        where: {
+          isVisible: true,
+          products: { some: { isVisible: true } },
+        },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      });
+      if (rows.length === 0) return FALLBACK_PRODUCT_LINES;
+      return rows.map((line) => ({
+        id: line.id,
+        slug: line.slug,
+        name: line.name,
+        description: line.description,
+        logoUrl: resolveMediaUrl(line.logoUrl),
+        sortOrder: line.sortOrder,
+      }));
+    } catch {
+      return FALLBACK_PRODUCT_LINES;
+    }
+  }
+);
+
 export const getPublicProducts = cache(async (): Promise<PublicProduct[]> => {
   try {
     const rows = await prisma.product.findMany({
-      where: { isVisible: true },
-      orderBy: { sortOrder: "asc" },
+      where: {
+        isVisible: true,
+        productLine: { isVisible: true },
+      },
+      orderBy: [
+        { productLine: { sortOrder: "asc" } },
+        { sortOrder: "asc" },
+        { createdAt: "asc" },
+      ],
+      include: {
+        productLine: {
+          select: { id: true, name: true },
+        },
+      },
     });
     if (rows.length === 0) return FALLBACK_PRODUCTS;
     return rows.map((p) => ({
       id: p.id,
       slug: p.slug,
+      productLineId: p.productLineId,
+      productLineName: p.productLine.name,
       name: p.name,
       description: p.description,
       price: p.price,

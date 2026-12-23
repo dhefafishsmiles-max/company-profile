@@ -144,7 +144,7 @@ export async function uploadFileWithSignedUrl(
  */
 export async function uploadImageDirectToBucket(
   file: File,
-  folder: "products" | "avatars",
+  folder: "products" | "avatars" | "brands",
   signedUrlEndpoint = "/api/admin/storage/signed-upload"
 ): Promise<{ publicUrl: string; path: string }> {
   const validationError = validateImageFile(file);
@@ -152,8 +152,9 @@ export async function uploadImageDirectToBucket(
     throw new Error(validationError);
   }
 
-  const maxWidth = folder === "avatars" ? 512 : 1200;
-  const optimizedFile = await compressImageToWebP(file, maxWidth, 0.84);
+  const maxWidth = folder === "avatars" ? 512 : folder === "brands" ? 640 : 1200;
+  const quality = folder === "brands" ? 0.9 : 0.84;
+  const optimizedFile = await compressImageToWebP(file, maxWidth, quality);
 
   const ticketRes = await fetchWithTimeout(
     signedUrlEndpoint,

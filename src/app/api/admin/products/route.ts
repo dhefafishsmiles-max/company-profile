@@ -8,6 +8,7 @@ import { isSafeMediaUrl, resolveMediaUrl } from "@/lib/storage";
 export const dynamic = "force-dynamic";
 
 const createProductSchema = z.object({
+  productLineId: z.string().trim().min(1).optional(),
   name: z.string().trim().min(2, "Nama produk minimal 2 karakter.").max(100),
   description: z
     .string()
@@ -42,7 +43,16 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   const products = await prisma.product.findMany({
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    orderBy: [
+      { productLine: { sortOrder: "asc" } },
+      { sortOrder: "asc" },
+      { createdAt: "asc" },
+    ],
+    include: {
+      productLine: {
+        select: { id: true, slug: true, name: true },
+      },
+    },
   });
 
   return NextResponse.json(
@@ -50,6 +60,7 @@ export async function GET() {
       products: products.map((p) => ({
         ...p,
         imageUrl: resolveMediaUrl(p.imageUrl),
+        productLineName: p.productLine.name,
       })),
     },
     { headers: { "Cache-Control": "no-store" } }
@@ -70,7 +81,26 @@ export async function POST(request: Request) {
       );
     }
 
+    // Resolve target ProductLine (validate provided ID or default to first line)
+    const resolvedLine = parsed.data.productLineId
+      ? await prisma.productLine.findUnique({
+          where: { id: parsed.data.productLineId },
+          select: { id: true, slug: true, name: true },
+        })
+      : await prisma.productLine.findFirst({
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+          select: { id: true, slug: true, name: true },
+        });
+
+    if (!resolvedLine) {
+      return NextResponse.json(
+        { error: "Lini produk tidak ditemukan. Buat lini produk terlebih dahulu." },
+        { status: 400 }
+      );
+    }
+
     const maxOrder = await prisma.product.aggregate({
+      where: { productLineId: resolvedLine.id },
       _max: { sortOrder: true },
     });
 
@@ -85,6 +115,7 @@ export async function POST(request: Request) {
         created = await prisma.product.create({
           data: {
             slug: candidateSlug,
+            productLineId: resolvedLine.id,
             name: parsed.data.name,
             description: parsed.data.description,
             price: parsed.data.price,
@@ -95,6 +126,11 @@ export async function POST(request: Request) {
             isVisible: parsed.data.isVisible,
             isAvailable: parsed.data.isAvailable,
             sortOrder: (maxOrder._max.sortOrder ?? 0) + 1,
+          },
+          include: {
+            productLine: {
+              select: { id: true, slug: true, name: true },
+            },
           },
         });
         break;
@@ -119,6 +155,7 @@ export async function POST(request: Request) {
         product: {
           ...created,
           imageUrl: resolveMediaUrl(created.imageUrl),
+          productLineName: created.productLine.name,
         },
       },
       { status: 201 }

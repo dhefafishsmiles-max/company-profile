@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   getApprovedTestimonials,
   getFaqItems,
+  getPublicProductLines,
   getPublicProducts,
   getStoreSetting,
 } from "@/lib/data";
@@ -9,7 +10,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [products, store, faqs, testimonials] = await Promise.all([
+  const [productLines, products, store, faqs, testimonials] = await Promise.all([
+    getPublicProductLines(),
     getPublicProducts(),
     getStoreSetting(),
     getFaqItems(),
@@ -18,6 +20,7 @@ export async function GET() {
 
   return NextResponse.json(
     {
+      productLines,
       products,
       store,
       faqs,

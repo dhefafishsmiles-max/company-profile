@@ -4,18 +4,52 @@ import { resolveMediaUrl } from "@/lib/storage";
 import {
   AdminProductsClient,
   type AdminProductItem,
+  type AdminProductLineItem,
 } from "@/components/admin/AdminProductsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
-  const rows = await prisma.product.findMany({
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
+  const [lineRows, productRows] = await Promise.all([
+    prisma.productLine.findMany({
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      include: {
+        _count: {
+          select: { products: true },
+        },
+      },
+    }),
+    prisma.product.findMany({
+      orderBy: [
+        { productLine: { sortOrder: "asc" } },
+        { sortOrder: "asc" },
+        { createdAt: "asc" },
+      ],
+      include: {
+        productLine: {
+          select: { id: true, slug: true, name: true },
+        },
+      },
+    }),
+  ]);
 
-  const products: AdminProductItem[] = rows.map((p) => ({
+  const productLines: AdminProductLineItem[] = lineRows.map((line) => ({
+    id: line.id,
+    slug: line.slug,
+    name: line.name,
+    description: line.description,
+    logoUrl: resolveMediaUrl(line.logoUrl),
+    logoPath: line.logoPath,
+    isVisible: line.isVisible,
+    sortOrder: line.sortOrder,
+    productCount: line._count.products,
+  }));
+
+  const products: AdminProductItem[] = productRows.map((p) => ({
     id: p.id,
     slug: p.slug,
+    productLineId: p.productLineId,
+    productLineName: p.productLine.name,
     name: p.name,
     description: p.description,
     price: p.price,
@@ -28,5 +62,10 @@ export default async function AdminProductsPage() {
     sortOrder: p.sortOrder,
   }));
 
-  return <AdminProductsClient initialProducts={products} />;
+  return (
+    <AdminProductsClient
+      initialProductLines={productLines}
+      initialProducts={products}
+    />
+  );
 }

@@ -3,10 +3,34 @@ import { PrismaClient, FaqCategory, TestimonialStatus } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
+  // 0. Seed default ProductLine (Dhedimsum)
+  const dhedimsumLine = await prisma.productLine.upsert({
+    where: { slug: "dhedimsum" },
+    update: {
+      name: "Dhedimsum",
+      description:
+        "Tiga pilihan dimsum dari YoungYummi. Pilih satu atau beberapa varian sekaligus.",
+      logoUrl: "/images/logo-dhedimsum.webp",
+      isVisible: true,
+      sortOrder: 1,
+    },
+    create: {
+      id: "line-dhedimsum",
+      slug: "dhedimsum",
+      name: "Dhedimsum",
+      description:
+        "Tiga pilihan dimsum dari YoungYummi. Pilih satu atau beberapa varian sekaligus.",
+      logoUrl: "/images/logo-dhedimsum.webp",
+      isVisible: true,
+      sortOrder: 1,
+    },
+  });
+
   // 1. Seed 3 official Dhedimsum products (URD v1.1 P01-P03)
   const products = [
     {
       slug: "dimsum-kukus",
+      productLineId: dhedimsumLine.id,
       name: "Dimsum Kukus",
       description: "Lembut dengan isian gurih.",
       price: 15000,
@@ -18,6 +42,7 @@ async function main() {
     },
     {
       slug: "dimsum-goreng-keju-lumer",
+      productLineId: dhedimsumLine.id,
       name: "Dimsum Goreng Keju Lumer",
       description: "Renyah di luar, keju lumer di dalam.",
       price: 17000,
@@ -29,6 +54,7 @@ async function main() {
     },
     {
       slug: "dimsum-kuah-keju-creamy",
+      productLineId: dhedimsumLine.id,
       name: "Dimsum Kuah Keju Creamy",
       description: "Kuah keju yang gurih dan lembut.",
       price: 20000,

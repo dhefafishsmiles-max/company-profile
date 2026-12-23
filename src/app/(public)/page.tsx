@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Calendar } from "lucide-react";
-import { getApprovedTestimonials, getFaqItems, getStoreSetting } from "@/lib/data";
+import {
+  getApprovedTestimonials,
+  getFaqItems,
+  getPublicProductLines,
+  getStoreSetting,
+} from "@/lib/data";
 import { getSiteUrl } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import {
@@ -53,11 +58,14 @@ const BERANDA_STEPS = [
 ];
 
 export default async function HomePage() {
-  const [store, allFaqs, testimonials] = await Promise.all([
+  const [store, allFaqs, testimonials, productLines] = await Promise.all([
     getStoreSetting(),
     getFaqItems(),
     getApprovedTestimonials(),
+    getPublicProductLines(),
   ]);
+
+  const secondaryLines = productLines.filter((l) => l.slug !== "dhedimsum");
 
   const featuredFaqs = allFaqs.filter((f) => f.isFeatured).slice(0, 4);
   const waHref = buildGeneralWhatsAppUrl(
@@ -244,6 +252,58 @@ export default async function HomePage() {
               </div>
             </MotionReveal>
           </div>
+
+          {/* Secondary Product Lines Strip (auto-appears when YoungYummi launches new lines besides Dhedimsum) */}
+          {secondaryLines.length > 0 && (
+            <MotionReveal
+              delay={0.14}
+              className="mt-12 sm:mt-14 pt-10 sm:pt-12 border-t border-dashed border-[#F2D8BF]"
+            >
+              <div className="text-center mb-7">
+                <p className="font-hand text-[22px] sm:text-[24px] font-bold text-[#DD303B] leading-none">
+                  Lini Lainnya dari Dapur YoungYummi
+                </p>
+                <p className="mt-2 text-[15px] text-[#6E4530]">
+                  Pesan lintas lini dalam satu keranjang sekaligus.
+                </p>
+              </div>
+
+              <div
+                className={`grid grid-cols-1 gap-5 ${
+                  secondaryLines.length === 1
+                    ? "max-w-[520px] mx-auto"
+                    : secondaryLines.length === 2
+                      ? "md:grid-cols-2 max-w-[920px] mx-auto"
+                      : "md:grid-cols-3"
+                }`}
+              >
+                {secondaryLines.map((line) => (
+                  <Link
+                    key={line.id}
+                    href={`/produk#lini-${line.slug}`}
+                    className="group rounded-3xl bg-[#FFF8EF] border border-[#F2D8BF] hover:border-[#DD303B] p-6 flex flex-col items-center text-center transition-colors"
+                  >
+                    <div className="h-[58px] flex items-center justify-center mb-3.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={line.logoUrl}
+                        alt={line.name}
+                        loading="lazy"
+                        className="max-h-full max-w-[200px] w-auto object-contain"
+                      />
+                    </div>
+                    <p className="text-[14.5px] leading-relaxed text-[#552711] line-clamp-2 max-w-[340px]">
+                      {line.description}
+                    </p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-extrabold text-[#DD303B] group-hover:translate-x-0.5 transition-transform">
+                      <span>Lihat Menu {line.name}</span>
+                      <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </MotionReveal>
+          )}
         </div>
       </section>
 

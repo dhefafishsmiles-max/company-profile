@@ -13,7 +13,7 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
 ] as const;
 
 export type AllowedImageMimeType = (typeof ALLOWED_IMAGE_MIME_TYPES)[number];
-export type UploadFolder = "products" | "avatars";
+export type UploadFolder = "products" | "avatars" | "brands";
 
 export const MAX_IMAGE_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB (matches bucket limit)
 
@@ -137,7 +137,11 @@ export function buildSafeObjectPath(
 export async function createSignedImageUploadUrl(
   input: SignedUploadRequest
 ): Promise<SignedUploadResult> {
-  if (input.folder !== "products" && input.folder !== "avatars") {
+  if (
+    input.folder !== "products" &&
+    input.folder !== "avatars" &&
+    input.folder !== "brands"
+  ) {
     throw new Error("Folder upload tidak diizinkan.");
   }
   if (!isAllowedImageMime(input.contentType)) {

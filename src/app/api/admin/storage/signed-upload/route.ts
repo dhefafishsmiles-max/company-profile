@@ -10,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const signedUploadSchema = z.object({
-  folder: z.enum(["products", "avatars"]),
+  folder: z.enum(["products", "avatars", "brands"]),
   filename: z.string().trim().min(1).max(160),
   contentType: z.enum(ALLOWED_IMAGE_MIME_TYPES),
   fileSize: z

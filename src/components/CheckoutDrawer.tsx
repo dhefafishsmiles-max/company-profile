@@ -94,6 +94,7 @@ function Stepper({ activeStep }: { activeStep: 1 | 2 | 3 }) {
 export function CheckoutDrawer() {
   const router = useRouter();
   const {
+    productLines,
     products,
     store,
     entries,
@@ -197,6 +198,8 @@ export function CheckoutDrawer() {
     () => new Map(products.map((p) => [p.id, p])),
     [products]
   );
+
+  const hasMultipleLines = productLines.length > 1;
 
   // Determine effective state (01 empty when no entries and not on final WhatsApp confirmation screen)
   const isEmpty = cartLines.length === 0 && drawerStep !== "whatsapp";
@@ -367,9 +370,16 @@ export function CheckoutDrawer() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[16px] font-extrabold text-[#4A1D09] leading-snug">
-                          {item.name}
-                        </p>
+                        <div className="min-w-0">
+                          {hasMultipleLines && product?.productLineName && (
+                            <span className="inline-block mb-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#9A4D0D]">
+                              {product.productLineName}
+                            </span>
+                          )}
+                          <p className="text-[16px] font-extrabold text-[#4A1D09] leading-snug">
+                            {item.name}
+                          </p>
+                        </div>
                         <button
                           type="button"
                           onClick={() => removeProduct(item.productId)}
@@ -450,6 +460,11 @@ export function CheckoutDrawer() {
                             />
                           </div>
                           <div className="min-w-0">
+                            {hasMultipleLines && (
+                              <span className="inline-block text-[10.5px] font-extrabold uppercase tracking-wide text-[#9A4D0D]">
+                                {p.productLineName}
+                              </span>
+                            )}
                             <p className="text-[14.5px] font-extrabold text-[#4A1D09] truncate">
                               {p.name}
                             </p>

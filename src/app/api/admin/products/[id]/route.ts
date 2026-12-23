@@ -8,6 +8,7 @@ import { deletePublicMedia, isSafeMediaUrl, resolveMediaUrl } from "@/lib/storag
 export const dynamic = "force-dynamic";
 
 const updateProductSchema = z.object({
+  productLineId: z.string().trim().min(1).optional(),
   name: z.string().trim().min(2).max(100).optional(),
   description: z.string().trim().min(4).max(240).optional(),
   price: z.coerce.number().int().min(1000).optional(),
@@ -51,6 +52,19 @@ export async function PATCH(
       );
     }
 
+    if (parsed.data.productLineId) {
+      const lineExists = await prisma.productLine.findUnique({
+        where: { id: parsed.data.productLineId },
+        select: { id: true },
+      });
+      if (!lineExists) {
+        return NextResponse.json(
+          { error: "Lini produk yang dipilih tidak ditemukan." },
+          { status: 400 }
+        );
+      }
+    }
+
     const oldPath = existing.imagePath;
     const nextPath =
       parsed.data.imagePath !== undefined
@@ -60,6 +74,11 @@ export async function PATCH(
     const updated = await prisma.product.update({
       where: { id },
       data: parsed.data,
+      include: {
+        productLine: {
+          select: { id: true, slug: true, name: true },
+        },
+      },
     });
 
     if (oldPath && nextPath !== oldPath) {
@@ -73,6 +92,7 @@ export async function PATCH(
       product: {
         ...updated,
         imageUrl: resolveMediaUrl(updated.imageUrl),
+        productLineName: updated.productLine.name,
       },
     });
   } catch (err) {
