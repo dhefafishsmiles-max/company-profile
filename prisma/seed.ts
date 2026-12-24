@@ -207,7 +207,7 @@ async function main() {
     });
   }
 
-  // 4. Seed 3 sample testimonials (approved & flagged isSample so admin can hide/replace later)
+  // 4. Keep 3 legacy sample testimonials hidden (still available in /admin/testimoni if needed)
   const seededProducts = await prisma.product.findMany({
     select: { id: true, slug: true },
   });
@@ -223,9 +223,9 @@ async function main() {
       rating: 5,
       quote:
         "Dimsumnya lembut. Begitu kotaknya dibuka, langsung jadi rebutan di rumah.",
-      status: TestimonialStatus.APPROVED,
+      status: TestimonialStatus.HIDDEN,
       isSample: true,
-      sortOrder: 1,
+      sortOrder: 91,
     },
     {
       id: "sample-t-goreng",
@@ -236,9 +236,9 @@ async function main() {
       rating: 5,
       quote:
         "Bagian luarnya renyah, pas digigit kejunya masih lumer. Ini favoritku!",
-      status: TestimonialStatus.APPROVED,
+      status: TestimonialStatus.HIDDEN,
       isSample: true,
-      sortOrder: 2,
+      sortOrder: 92,
     },
     {
       id: "sample-t-kuah",
@@ -249,9 +249,9 @@ async function main() {
       rating: 5,
       quote:
         "Kuah kejunya gurih. Aku suka celupin dimsumnya sampai kuahnya habis.",
-      status: TestimonialStatus.APPROVED,
+      status: TestimonialStatus.HIDDEN,
       isSample: true,
-      sortOrder: 3,
+      sortOrder: 93,
     },
   ];
 
@@ -262,12 +262,103 @@ async function main() {
         productId: t.productId,
         productName: t.productName,
         productImage: t.productImage,
+        status: TestimonialStatus.HIDDEN,
+        sortOrder: t.sortOrder,
       },
       create: t,
     });
   }
 
-  console.log("Seeded 3 products, StoreSetting, 8 FAQ items, and 3 sample testimonials.");
+  // 5. Seed 5 verified real customer testimonials (APPROVED & shown immediately)
+  const realTestimonials = [
+    {
+      id: "real-t-1",
+      customerName: "Pelanggan DheDimsum",
+      productId: slugToId.get("dimsum-kuah-keju-creamy") ?? null,
+      productName: "Dimsum Kuah Keju Creamy",
+      productImage: "/images/products/dimsum-kuah-keju-creamy.webp",
+      rating: 5,
+      quote:
+        "Full daging, sumpahhh gak boong enakk banget! Uhhh makasihhh Dhea yang baik hati, gercep banget langsung tringg ✨",
+      status: TestimonialStatus.APPROVED,
+      isSample: false,
+      sortOrder: 1,
+    },
+    {
+      id: "real-t-2",
+      customerName: "@kyanarules",
+      productId: slugToId.get("dimsum-goreng-keju-lumer") ?? null,
+      productName: "Dimsum Goreng Keju Lumer",
+      productImage: "/images/products/dimsum-goreng-keju-lumer.webp",
+      rating: 5,
+      quote:
+        "Yummy, cheesy, and meaty 💛 Menal-menul kayak bantal gueeee 🤭 Makasih loh udah digoreng dadakan, dimsum gorengnya menemaniku di jam rawan lapeeerr 🥹",
+      status: TestimonialStatus.APPROVED,
+      isSample: false,
+      sortOrder: 2,
+    },
+    {
+      id: "real-t-3",
+      customerName: "@tasyaulian",
+      productId: slugToId.get("dimsum-kuah-keju-creamy") ?? null,
+      productName: "Dimsum Kuah Keju Creamy",
+      productImage: "/images/products/dimsum-kuah-keju-creamy.webp",
+      rating: 5,
+      quote:
+        "Setelah kemarin dimsum goreng keju, sekarang dimsum kuah keju dari @dhedimsum.id 💫✨ Aku goreng dimsumnya biar crispy di kulitnya.",
+      status: TestimonialStatus.APPROVED,
+      isSample: false,
+      sortOrder: 3,
+    },
+    {
+      id: "real-t-4",
+      customerName: "Pelanggan DheDimsum",
+      productId: slugToId.get("dimsum-kuah-keju-creamy") ?? null,
+      productName: "Dimsum Kuah Keju Creamy",
+      productImage: "/images/products/dimsum-kuah-keju-creamy.webp",
+      rating: 5,
+      quote:
+        "Kaaa demi apa kuahnya enakkk! Kayaaaa mie torikaraaaa, kata abang enak 😝 Dimsumnyaaa aku suka yang halusss gini dagingnya. Cuma ada beberapa tulang rangunyaaaa.",
+      status: TestimonialStatus.APPROVED,
+      isSample: false,
+      sortOrder: 4,
+    },
+    {
+      id: "real-t-5",
+      customerName: "Teh Dinda",
+      productId: slugToId.get("dimsum-kuah-keju-creamy") ?? null,
+      productName: "Dimsum Kuah Keju Creamy & Chili Oil",
+      productImage: "/images/products/dimsum-kuah-keju-creamy.webp",
+      rating: 5,
+      quote:
+        "Alhamdulillah enakkk banget ini! Chili oil-nya rasanya beda, kayak lebih wangi tapi enak. Gak gatel di tenggorokan wkwk.",
+      status: TestimonialStatus.APPROVED,
+      isSample: false,
+      sortOrder: 5,
+    },
+  ];
+
+  for (const t of realTestimonials) {
+    await prisma.testimonial.upsert({
+      where: { id: t.id },
+      update: {
+        customerName: t.customerName,
+        productId: t.productId,
+        productName: t.productName,
+        productImage: t.productImage,
+        rating: t.rating,
+        quote: t.quote,
+        status: t.status,
+        isSample: false,
+        sortOrder: t.sortOrder,
+      },
+      create: t,
+    });
+  }
+
+  console.log(
+    "Seeded 3 products, StoreSetting, 8 FAQ items, and 5 approved customer testimonials (3 legacy samples hidden)."
+  );
 }
 
 main()

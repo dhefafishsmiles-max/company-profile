@@ -39,7 +39,7 @@ function TestimonialCard({ item }: { item: PublicTestimonial }) {
             </div>
           )}
         </div>
-        <p className="text-[17.5px] sm:text-[18.5px] font-bold leading-[1.45] text-[#4A1D09] mt-2">
+        <p className="text-[16.5px] sm:text-[17.5px] font-bold leading-[1.5] text-[#4A1D09] mt-2">
           &ldquo;{item.quote}&rdquo;
         </p>
       </div>
@@ -101,7 +101,15 @@ export function TestimonialsSection({
   const nextDesktop = () =>
     setDesktopPage((p) => (p === pageCount - 1 ? 0 : p + 1));
 
-  const showDesktopArrows = variant === "produk" || pageCount > 1;
+  const showDesktopCarousel = pageCount > 1;
+  const useMobileCarousel = variant === "produk" || items.length > 3;
+
+  const desktopGridClass =
+    visibleDesktopItems.length === 1
+      ? "grid grid-cols-1 max-w-[380px] mx-auto w-full flex-1"
+      : visibleDesktopItems.length === 2
+        ? "grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-[780px] mx-auto w-full flex-1"
+        : "grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1";
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-10 py-14 sm:py-16 lg:py-20 yy-section-deferred">
@@ -114,34 +122,26 @@ export function TestimonialsSection({
         </h2>
       </div>
 
-      {/* Desktop 3-card grid */}
+      {/* Desktop 3-card grid (with prev/next controls when >3 items) */}
       <div
         className={`relative ${
-          variant === "produk"
+          useMobileCarousel
             ? "hidden lg:flex items-center gap-5"
-            : showDesktopArrows
-              ? "flex items-center gap-4"
-              : "grid grid-cols-1 md:grid-cols-3 gap-6"
+            : "grid grid-cols-1 md:grid-cols-3 gap-6"
         }`}
       >
-        {showDesktopArrows && (
+        {showDesktopCarousel && (
           <button
             type="button"
             onClick={prevDesktop}
             aria-label="Testimoni sebelumnya"
-            className="hidden md:flex w-10 h-10 rounded-full border border-[#F0CBB1] bg-white items-center justify-center text-[#DD303B] hover:bg-[#FFF0DF] transition-colors shrink-0 cursor-pointer"
+            className="hidden lg:flex w-10 h-10 rounded-full border border-[#F0CBB1] bg-white items-center justify-center text-[#DD303B] hover:bg-[#FFF0DF] transition-colors shrink-0 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
         )}
 
-        <div
-          className={
-            showDesktopArrows
-              ? "grid grid-cols-1 md:grid-cols-3 gap-6 flex-1"
-              : "contents"
-          }
-        >
+        <div className={useMobileCarousel ? desktopGridClass : "contents"}>
           {visibleDesktopItems.map((item, idx) => (
             <MotionReveal key={item.id} delay={idx * 0.08}>
               <TestimonialCard item={item} />
@@ -149,20 +149,20 @@ export function TestimonialsSection({
           ))}
         </div>
 
-        {showDesktopArrows && (
+        {showDesktopCarousel && (
           <button
             type="button"
             onClick={nextDesktop}
             aria-label="Testimoni berikutnya"
-            className="hidden md:flex w-10 h-10 rounded-full border border-[#F0CBB1] bg-white items-center justify-center text-[#DD303B] hover:bg-[#FFF0DF] transition-colors shrink-0 cursor-pointer"
+            className="hidden lg:flex w-10 h-10 rounded-full border border-[#F0CBB1] bg-white items-center justify-center text-[#DD303B] hover:bg-[#FFF0DF] transition-colors shrink-0 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         )}
       </div>
 
-      {/* Mobile Carousel for Produk variant */}
-      {variant === "produk" && (
+      {/* Mobile & Tablet Carousel (both Beranda when >3 items and Produk) */}
+      {useMobileCarousel && (
         <div className="lg:hidden">
           <div className="max-w-[440px] mx-auto">
             <TestimonialCard item={items[activeIdx % items.length]} />
@@ -173,7 +173,7 @@ export function TestimonialsSection({
               type="button"
               onClick={prevMobile}
               aria-label="Testimoni sebelumnya"
-              className="w-9 h-9 rounded-full border border-[#F0CBB1] bg-white flex items-center justify-center text-[#DD303B] cursor-pointer"
+              className="w-10 h-10 rounded-full border border-[#F0CBB1] bg-white flex items-center justify-center text-[#DD303B] hover:bg-[#FFF0DF] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -184,6 +184,7 @@ export function TestimonialsSection({
                   type="button"
                   onClick={() => setActiveIdx(idx)}
                   aria-label={`Lihat testimoni ${idx + 1}`}
+                  aria-current={idx === activeIdx % items.length ? "true" : undefined}
                   className={`h-2.5 rounded-full transition-all cursor-pointer ${
                     idx === activeIdx % items.length
                       ? "w-7 bg-[#DD303B]"
@@ -196,7 +197,7 @@ export function TestimonialsSection({
               type="button"
               onClick={nextMobile}
               aria-label="Testimoni berikutnya"
-              className="w-9 h-9 rounded-full border border-[#F0CBB1] bg-white flex items-center justify-center text-[#DD303B] cursor-pointer"
+              className="w-10 h-10 rounded-full border border-[#F0CBB1] bg-white flex items-center justify-center text-[#DD303B] hover:bg-[#FFF0DF] cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -205,21 +206,20 @@ export function TestimonialsSection({
       )}
 
       {/* Desktop pagination dots */}
-      {showDesktopArrows && (
+      {showDesktopCarousel && (
         <div className="hidden lg:flex items-center justify-center gap-2.5 mt-8">
-          {Array.from({ length: Math.max(pageCount, variant === "produk" ? 3 : 1) }).map(
-            (_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setDesktopPage(idx % pageCount)}
-                aria-label={`Slide ${idx + 1}`}
-                className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                  idx === safePage ? "w-7 bg-[#DD303B]" : "w-2.5 bg-[#EDC0A6]"
-                }`}
-              />
-            )
-          )}
+          {Array.from({ length: pageCount }).map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setDesktopPage(idx)}
+              aria-label={`Slide ${idx + 1}`}
+              aria-current={idx === safePage ? "true" : undefined}
+              className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                idx === safePage ? "w-7 bg-[#DD303B]" : "w-2.5 bg-[#EDC0A6]"
+              }`}
+            />
+          ))}
         </div>
       )}
     </div>
